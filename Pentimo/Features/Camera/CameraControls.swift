@@ -1,12 +1,12 @@
 import SwiftUI
 
-/// Tools at the top of the camera screen: flash.
+/// Tools at the top of the camera screen: flash, and overlay style and visibility when a reference is shown.
 struct CameraTopBar: View {
     let viewModel: CameraViewModel
     let iconRotation: Angle
 
     var body: some View {
-        HStack {
+        HStack(spacing: Theme.spacing) {
             if viewModel.hasFlash {
                 Button {
                     viewModel.cycleFlashMode()
@@ -20,6 +20,28 @@ struct CameraTopBar: View {
                 .accessibilityValue(flashDescription)
             }
             Spacer()
+            if viewModel.reference != nil {
+                Button {
+                    Task { await viewModel.toggleOverlayStyle() }
+                } label: {
+                    Image(systemName: viewModel.overlayStyle == .edges ? "scribble.variable" : "photo")
+                        .rotationEffect(iconRotation)
+                        .frame(width: 24, height: 24)
+                }
+                .tint(viewModel.overlayStyle == .edges ? Color.accentColor : .white)
+                .accessibilityLabel("Outline Mode")
+                .accessibilityValue(viewModel.overlayStyle == .edges ? Text("On") : Text("Off"))
+
+                Button {
+                    viewModel.toggleOverlayVisibility()
+                } label: {
+                    Image(systemName: viewModel.isOverlayHidden ? "eye.slash" : "eye")
+                        .rotationEffect(iconRotation)
+                        .frame(width: 24, height: 24)
+                }
+                .tint(.white)
+                .accessibilityLabel(viewModel.isOverlayHidden ? Text("Show Reference") : Text("Hide Reference"))
+            }
         }
         .font(.body)
         .buttonStyle(.glass)
@@ -51,6 +73,7 @@ struct CameraTopBar: View {
 struct CameraBottomBar: View {
     let viewModel: CameraViewModel
     let iconRotation: Angle
+    var pickReference: () -> Void = {}
     var onThumbnailTap: () -> Void = {}
 
     var body: some View {
@@ -66,12 +89,13 @@ struct CameraBottomBar: View {
                 }
                 .disabled(viewModel.status != .running)
                 Spacer()
-                Color.clear.frame(width: Theme.thumbnailSize, height: Theme.thumbnailSize)
+                ReferenceMenu(viewModel: viewModel, iconRotation: iconRotation, pickReference: pickReference)
             }
             .padding(.horizontal, 28)
         }
         .padding(.bottom, Theme.spacing)
         .animation(.snappy, value: iconRotation)
+        .animation(.snappy, value: viewModel.reference?.id)
     }
 
     private var thumbnail: some View {
@@ -148,5 +172,73 @@ struct ZoomControl: View {
         .padding(4)
         .glassEffect(.regular, in: .capsule)
         .opacity(levels.count > 1 ? 1 : 0)
+    }
+}
+
+/// The button next to the shutter for choosing or removing the reference photo.
+struct ReferenceMenu: View {
+    let viewModel: CameraViewModel
+    let iconRotation: Angle
+    let pickReference: () -> Void
+
+    var body: some View {
+        Menu {
+            Button("Choose from Library", systemImage: "photo.on.rectangle", action: pickReference)
+            if viewModel.canUseLastPhoto {
+                Button("Use Last Photo", systemImage: "clock.arrow.circlepath") {
+                    Task { await viewModel.useLastPhotoAsReference() }
+                }
+            }
+            if viewModel.reference != nil {
+                Divider()
+                Button("Remove Reference", systemImage: "xmark.circle", role: .destructive) {
+                    viewModel.removeReference()
+                }
+            }
+        } label: {
+            Group {
+                if let image = viewModel.reference?.image {
+                    Image(uiImage: image)
+                        .resizable()
+                        .scaledToFill()
+                        .frame(width: Theme.thumbnailSize, height: Theme.thumbnailSize)
+                        .clipShape(.rect(cornerRadius: 8))
+                        .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(Color.accentColor, lineWidth: 2))
+                } else {
+                    Image(systemName: "square.2.layers.3d")
+                        .font(.title2)
+                        .foregroundStyle(.white)
+                        .frame(width: Theme.thumbnailSize, height: Theme.thumbnailSize)
+                        .glassEffect(.regular.interactive(), in: .circle)
+                }
+            }
+            .rotationEffect(iconRotation)
+        }
+        .accessibilityLabel("Reference Photo")
+        .accessibilityIdentifier("referenceMenu")
+    }
+}
+
+/// Slider for the opacity of the reference photo.
+struct OpacitySlider: View {
+    @Binding var opacity: Double
+
+    var body: some View {
+        HStack(spacing: Theme.spacing) {
+            Image(systemName: "circle.dotted")
+                .accessibilityHidden(true)
+            Slider(value: $opacity, in: 0...1)
+                .tint(.accentColor)
+                .accessibilityLabel("Reference Opacity")
+                .accessibilityValue(Text(opacity, format: .percent.precision(.fractionLength(0))))
+            Image(systemName: "circle.fill")
+                .accessibilityHidden(true)
+        }
+        .font(.footnote)
+        .foregroundStyle(.white.opacity(0.8))
+        .padding(.horizontal, 16)
+        .padding(.vertical, 6)
+        .glassEffect(.regular, in: .capsule)
+        .padding(.horizontal, 40)
     }
 }

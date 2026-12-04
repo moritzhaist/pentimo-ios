@@ -13,6 +13,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   flash (off/auto/on) and tap to focus. Photos are saved to the photo library.
 - Camera screen stays in portrait like the system Camera app; icons rotate with the iPhone,
   photos taken in landscape are saved upright.
+- Reference overlay: choose an earlier photo from the library or use the last Pentimo photo;
+  it lies over the camera image with adjustable opacity and can be hidden briefly.
+- Outline mode: shows only the edges of the reference (Core Image), for scenes that changed a lot.
+- Landscape references rotate to match when the iPhone is held sideways; a hint appears when the
+  orientation or aspect ratio does not match.
 - Simulated camera with a drawn sample scene for the Simulator and UI tests.
 - Xcode project for the iPhone app (iOS 27, portrait and landscape) with unit and UI test targets.
 - Feature-based folder structure with an MVVM placeholder camera screen.

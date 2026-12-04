@@ -31,6 +31,16 @@
         }
       }
     },
+    "Choose from Library" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aus Mediathek wählen"
+          }
+        }
+      }
+    },
     "Double-tap to focus." : {
       "localizations" : {
         "de" : {
@@ -47,6 +57,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Blitz"
+          }
+        }
+      }
+    },
+    "Hide Reference" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vorlage ausblenden"
+          }
+        }
+      }
+    },
+    "Hold your iPhone upright for this photo" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Halte dein iPhone für dieses Foto hochkant"
           }
         }
       }
@@ -101,6 +131,16 @@
         }
       }
     },
+    "Outline Mode" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kantenmodus"
+          }
+        }
+      }
+    },
     "Pentimo needs access to the camera. You can allow it in Settings." : {
       "localizations" : {
         "de" : {
@@ -121,12 +161,52 @@
         }
       }
     },
+    "Reference Opacity" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deckkraft der Vorlage"
+          }
+        }
+      }
+    },
+    "Reference Photo" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vorlage"
+          }
+        }
+      }
+    },
+    "Remove Reference" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vorlage entfernen"
+          }
+        }
+      }
+    },
     "Series" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Serien"
+          }
+        }
+      }
+    },
+    "Show Reference" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vorlage einblenden"
           }
         }
       }
@@ -161,6 +241,16 @@
         }
       }
     },
+    "The photo could not be loaded." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Foto konnte nicht geladen werden."
+          }
+        }
+      }
+    },
     "The photo could not be taken. Please try again." : {
       "localizations" : {
         "de" : {
@@ -171,12 +261,52 @@
         }
       }
     },
+    "The photo has a different aspect ratio and is shown in full" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Foto hat ein anderes Seitenverhältnis und wird vollständig gezeigt"
+          }
+        }
+      }
+    },
+    "The photo is no longer in your photo library." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Foto ist nicht mehr in deiner Fotomediathek."
+          }
+        }
+      }
+    },
     "The photo library could not be updated. Check that there is enough free space." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Die Fotomediathek konnte nicht aktualisiert werden. Prüfe, ob genug Speicherplatz frei ist."
+          }
+        }
+      }
+    },
+    "Turn your iPhone sideways for this photo" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Drehe dein iPhone für dieses Foto quer"
+          }
+        }
+      }
+    },
+    "Use Last Photo" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Letztes Foto verwenden"
           }
         }
       }

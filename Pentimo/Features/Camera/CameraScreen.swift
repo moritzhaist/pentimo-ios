@@ -1,3 +1,4 @@
+import PhotosUI
 import SwiftUI
 
 /// The app's start screen: the live camera image with controls, laid out like the system Camera app.
@@ -6,6 +7,8 @@ import SwiftUI
 struct CameraScreen: View {
     @State private var viewModel: CameraViewModel
     @State private var orientation = DeviceOrientationObserver()
+    @State private var isPickingReference = false
+    @State private var pickedReference: PhotosPickerItem?
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.openURL) private var openURL
 
@@ -21,7 +24,11 @@ struct CameraScreen: View {
                 Spacer(minLength: 0)
                 viewfinder
                 Spacer(minLength: 0)
-                CameraBottomBar(viewModel: viewModel, iconRotation: iconRotation)
+                CameraBottomBar(
+                    viewModel: viewModel,
+                    iconRotation: iconRotation,
+                    pickReference: { isPickingReference = true }
+                )
             }
         }
         .preferredColorScheme(.dark)
@@ -32,6 +39,12 @@ struct CameraScreen: View {
             orientation.start()
         }
         .onDisappear { orientation.stop() }
+        .photosPicker(isPresented: $isPickingReference, selection: $pickedReference, matching: .images, photoLibrary: .shared())
+        .onChange(of: pickedReference) { _, item in
+            guard let item else { return }
+            pickedReference = nil
+            Task { await viewModel.useReference(from: item) }
+        }
         .onChange(of: scenePhase) { _, phase in
             switch phase {
             case .active: Task { await viewModel.start() }
@@ -60,7 +73,17 @@ struct CameraScreen: View {
                 CameraPreview(cameraService: viewModel.camera) { point in
                     viewModel.showFocus(at: point)
                 }
+                if let image = viewModel.overlayImage, let placement = viewModel.overlayPlacement(holding: orientation.orientation) {
+                    ReferenceOverlayView(
+                        image: image,
+                        style: viewModel.overlayStyle,
+                        opacity: viewModel.effectiveOverlayOpacity,
+                        placement: placement
+                    )
+                    .animation(.easeInOut(duration: 0.2), value: viewModel.effectiveOverlayOpacity)
+                }
                 FocusIndicatorView(indicator: viewModel.focusIndicator)
+                overlayStatus
             case let .unavailable(message, canOpenSettings):
                 CameraUnavailableView(message: message, canOpenSettings: canOpenSettings) {
                     if let url = URL(string: UIApplication.openSettingsURLString) {
@@ -71,6 +94,34 @@ struct CameraScreen: View {
         }
         .aspectRatio(Theme.cameraAspectRatio, contentMode: .fit)
         .clipped()
+    }
+
+    /// A hint about the reference (wrong orientation, aspect ratio) or a progress indicator.
+    @ViewBuilder private var overlayStatus: some View {
+        let hint = viewModel.overlayPlacement(holding: orientation.orientation)?.hint
+        VStack {
+            if viewModel.isPreparingEdges {
+                ProgressView()
+                    .padding(10)
+                    .glassEffect(.regular, in: .circle)
+            } else if let hint {
+                Text(hint.message)
+                    .font(.footnote.weight(.medium))
+                    .multilineTextAlignment(.center)
+                    .padding(.horizontal, 14)
+                    .padding(.vertical, 8)
+                    .glassEffect(.regular, in: .capsule)
+                    .rotationEffect(iconRotation)
+            }
+            Spacer()
+            if viewModel.reference != nil {
+                OpacitySlider(opacity: $viewModel.overlayOpacity)
+                    .transition(.opacity.combined(with: .move(edge: .bottom)))
+            }
+        }
+        .padding(.vertical, Theme.spacing)
+        .animation(.snappy, value: hint)
+        .animation(.snappy, value: viewModel.reference?.id)
     }
 }
 
