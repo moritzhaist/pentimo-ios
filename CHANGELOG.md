@@ -1,0 +1,18 @@
+# Changelog
+
+All notable changes to this project are documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+### Added
+
+- Xcode project for the iPhone app (iOS 27, portrait and landscape) with unit and UI test targets.
+- Feature-based folder structure with an MVVM placeholder camera screen.
+- Service protocols for camera and photo library with system implementations.
+- SwiftData models for series and photo metadata, prepared for CloudKit sync.
+- English and German string catalogs, including permission texts.
+- Privacy manifest (`PrivacyInfo.xcprivacy`) and petrol accent colour.
+- SwiftLint configuration, README, architecture documentation and decision records.

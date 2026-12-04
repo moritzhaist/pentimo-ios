@@ -1,0 +1,103 @@
+# Architecture
+
+This document explains how Pentimo is put together and where new code belongs.
+For the product concept see the "Pentimo – Konzept" document; decisions are
+recorded in [decisions/](decisions/).
+
+## Overview
+
+Pentimo is a native SwiftUI app using **MVVM**:
+
+```
+View (SwiftUI)  ──reads/acts──▶  ViewModel (@Observable)  ──uses──▶  Service protocol
+                                                                       ▲
+                                                     System implementation (AVFoundation, PhotoKit …)
+                                                     Test double / preview double
+```
+
+- **Views** describe the UI only. They hold no business logic and talk to their view model.
+- **View models** are `@Observable` classes. They hold screen state, format text for
+  display and call services. They never import AVFoundation, Photos or CoreLocation.
+- **Services** wrap every kind of system access behind a protocol:
+  camera, photo library, storage, and later location and weather.
+  The `System…` types are the real implementations; tests use doubles from
+  `PentimoTests/TestDoubles`.
+
+## Composition root
+
+`App/AppDependencies.swift` is the only place where concrete services are created
+(`AppDependencies.live()`). `PentimoApp` creates it once and passes services into
+view models. Previews and tests construct view models with doubles directly.
+
+When a new service is added:
+
+1. Define the protocol in `Core/Services/<Area>/<Area>Service.swift`.
+2. Add the system implementation next to it (`System<Area>Service.swift`).
+3. Add it to `AppDependencies`.
+4. Add a test double in `PentimoTests/TestDoubles`.
+
+## Data
+
+- **Photos stay in the photo library.** SwiftData stores only metadata: the asset
+  identifier, capture date and later location, weather and lens settings.
+  This keeps the store small and iCloud sync fast.
+- Models live in `Core/Models` and are written **CloudKit-compatible** from the start:
+  every property has a default value or is optional, relationships are optional,
+  no unique constraints. Sync is switched off (`cloudKitDatabase: .none` in
+  `PersistenceController`) until there is a paid developer team with the iCloud capability.
+
+## Folders
+
+| Folder | Contains |
+| --- | --- |
+| `Pentimo/App` | App entry point, composition root |
+| `Pentimo/Features/<Feature>` | Screens and view models of one feature (`…Screen.swift`, `…ViewModel.swift`, subviews) |
+| `Pentimo/Core/Models` | SwiftData models |
+| `Pentimo/Core/Services` | Service protocols and system implementations |
+| `Pentimo/Resources` | Asset catalog, string catalogs, privacy manifest |
+| `PentimoTests` | Swift Testing unit tests, mirroring the app's folder layout |
+| `PentimoUITests` | XCTest UI tests for core flows |
+| `Config` | Shared `.xcconfig` with bundle ID prefix and team ID |
+
+The Xcode project uses **folder-synchronized groups**: any file placed in
+`Pentimo/`, `PentimoTests/` or `PentimoUITests/` is part of the matching target
+automatically. There is no need to add files in Xcode, and the project file rarely changes.
+
+Features may later move into local Swift packages once they grow.
+
+## Concurrency
+
+The project uses Swift 6 with complete strict concurrency checking. The app and unit
+test targets set the default actor isolation to `MainActor`, so UI code, view models
+and services run on the main actor unless they opt out. Heavy work (image processing,
+edge detection) will run in dedicated `nonisolated` or actor types.
+
+## Localization
+
+All user-facing text is written in English in code (`Text("…")`, `String(localized:)`)
+and translated in `Resources/Localizable.xcstrings`. Permission texts and the display
+name live in `Resources/InfoPlist.xcstrings`; the English fallbacks are the
+`INFOPLIST_KEY_…` build settings of the app target.
+
+## Privacy and App Store readiness
+
+- Permission texts for camera, photo library (add and read/write) and location
+  ("when in use") are in place.
+- `Resources/PrivacyInfo.xcprivacy` declares no tracking and no collected data.
+  It lists required-reason APIs; **update it whenever a new one is used**
+  (currently `UserDefaults`, reason `CA92.1`).
+- The app declares no non-exempt encryption (`ITSAppUsesNonExemptEncryption = NO`).
+
+## Errors
+
+Errors are modeled as dedicated types per service and shown to the user with a clear
+message; they are never silently swallowed. The only deliberate crash is a failing
+SwiftData container at launch, because the app cannot work without it.
+
+## Testing
+
+- **Unit tests** use Swift Testing (`@Test`, `#expect`) and cover view models and
+  model logic with test doubles and in-memory SwiftData containers.
+- **UI tests** use XCTest and cover the core flows (for now: app launch).
+- There is no CI yet; Xcode Cloud will follow. Run `swiftlint --strict` and the
+  affected tests before every commit.
