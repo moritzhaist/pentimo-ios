@@ -1,0 +1,29 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "Camera access denied. You can allow it in Settings." : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Kein Kamerazugriff. Du kannst ihn in den Einstellungen erlauben." } }
+      }
+    },
+    "Camera access granted." : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Kamerazugriff erlaubt." } }
+      }
+    },
+    "Camera access has not been requested yet." : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Kamerazugriff wurde noch nicht angefragt." } }
+      }
+    },
+    "Pentimo" : {
+      "shouldTranslate" : false
+    },
+    "Reshoot the same scene, again and again." : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Dasselbe Motiv, immer wieder neu fotografiert." } }
+      }
+    }
+  },
+  "version" : "1.0"
+}
