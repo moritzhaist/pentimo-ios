@@ -37,6 +37,12 @@ line_length:
 identifier_name:
   excluded:
     - id
+    - on
+    - x
+    - y
+
+disabled_rules:
+  - trailing_comma
 
 type_body_length:
   warning: 300

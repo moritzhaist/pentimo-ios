@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Camera: live preview, shutter, zoom levels (0.5×, 1×, 2×, telephoto depending on the iPhone),
+  flash (off/auto/on) and tap to focus. Photos are saved to the photo library.
+- Camera screen stays in portrait like the system Camera app; icons rotate with the iPhone,
+  photos taken in landscape are saved upright.
+- Simulated camera with a drawn sample scene for the Simulator and UI tests.
 - Xcode project for the iPhone app (iOS 27, portrait and landscape) with unit and UI test targets.
 - Feature-based folder structure with an MVVM placeholder camera screen.
 - Service protocols for camera and photo library with system implementations.

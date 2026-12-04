@@ -1,27 +1,194 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
-    "Camera access denied. You can allow it in Settings." : {
+    "Automatic" : {
       "localizations" : {
-        "de" : { "stringUnit" : { "state" : "translated", "value" : "Kein Kamerazugriff. Du kannst ihn in den Einstellungen erlauben." } }
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatisch"
+          }
+        }
       }
     },
-    "Camera access granted." : {
+    "Camera preview" : {
       "localizations" : {
-        "de" : { "stringUnit" : { "state" : "translated", "value" : "Kamerazugriff erlaubt." } }
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kameravorschau"
+          }
+        }
       }
     },
-    "Camera access has not been requested yet." : {
+    "Camera Unavailable" : {
       "localizations" : {
-        "de" : { "stringUnit" : { "state" : "translated", "value" : "Kamerazugriff wurde noch nicht angefragt." } }
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kamera nicht verfügbar"
+          }
+        }
       }
     },
-    "Pentimo" : {
-      "shouldTranslate" : false
-    },
-    "Reshoot the same scene, again and again." : {
+    "Double-tap to focus." : {
       "localizations" : {
-        "de" : { "stringUnit" : { "state" : "translated", "value" : "Dasselbe Motiv, immer wieder neu fotografiert." } }
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Doppeltippen zum Fokussieren."
+          }
+        }
+      }
+    },
+    "Flash" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Blitz"
+          }
+        }
+      }
+    },
+    "No camera is available on this device." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auf diesem Gerät ist keine Kamera verfügbar."
+          }
+        }
+      }
+    },
+    "Off" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aus"
+          }
+        }
+      }
+    },
+    "OK" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OK"
+          }
+        }
+      }
+    },
+    "On" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein"
+          }
+        }
+      }
+    },
+    "Open Settings" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Einstellungen öffnen"
+          }
+        }
+      }
+    },
+    "Pentimo needs access to the camera. You can allow it in Settings." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pentimo braucht Zugriff auf die Kamera. Du kannst ihn in den Einstellungen erlauben."
+          }
+        }
+      }
+    },
+    "Pentimo needs access to your photos to save pictures. You can allow it in Settings." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pentimo braucht Zugriff auf deine Fotos, um Bilder zu speichern. Du kannst ihn in den Einstellungen erlauben."
+          }
+        }
+      }
+    },
+    "Series" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Serien"
+          }
+        }
+      }
+    },
+    "Something went wrong" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Etwas ist schiefgelaufen"
+          }
+        }
+      }
+    },
+    "Take Photo" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Foto aufnehmen"
+          }
+        }
+      }
+    },
+    "The camera could not be started. Please try again." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Kamera konnte nicht gestartet werden. Bitte versuche es noch einmal."
+          }
+        }
+      }
+    },
+    "The photo could not be taken. Please try again." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Foto konnte nicht aufgenommen werden. Bitte versuche es noch einmal."
+          }
+        }
+      }
+    },
+    "The photo library could not be updated. Check that there is enough free space." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Fotomediathek konnte nicht aktualisiert werden. Prüfe, ob genug Speicherplatz frei ist."
+          }
+        }
+      }
+    },
+    "Zoom %@×" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zoom %@×"
+          }
+        }
       }
     }
   },

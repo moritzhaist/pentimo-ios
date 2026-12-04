@@ -1,13 +1,133 @@
-import Photos
+import CoreLocation
+@preconcurrency import Photos
+import UIKit
 
 /// ``PhotoLibraryService`` backed by PhotoKit.
 final class SystemPhotoLibraryService: PhotoLibraryService {
+    private let library = PHPhotoLibrary.shared()
+
     var authorization: PhotoLibraryAuthorization {
         Self.map(PHPhotoLibrary.authorizationStatus(for: .readWrite))
     }
 
     func requestAuthorization() async -> PhotoLibraryAuthorization {
         Self.map(await PHPhotoLibrary.requestAuthorization(for: .readWrite))
+    }
+
+    func savePhoto(_ data: Data, location: GeoCoordinate?) async throws(PhotoLibraryError) -> String {
+        try ensureAuthorized()
+        let clLocation = location.map { CLLocation(latitude: $0.latitude, longitude: $0.longitude) }
+        return try await performChanges {
+            let request = PHAssetCreationRequest.forAsset()
+            request.addResource(with: .photo, data: data, options: nil)
+            request.location = clLocation
+            return request.placeholderForCreatedAsset?.localIdentifier
+        }
+    }
+
+    func createAlbum(named name: String) async throws(PhotoLibraryError) -> String {
+        try ensureAuthorized()
+        return try await performChanges {
+            PHAssetCollectionChangeRequest
+                .creationRequestForAssetCollection(withTitle: name)
+                .placeholderForCreatedAssetCollection.localIdentifier
+        }
+    }
+
+    func renameAlbum(_ albumIdentifier: String, to name: String) async throws(PhotoLibraryError) {
+        guard let album = fetchAlbum(albumIdentifier) else { return }
+        try await performChanges {
+            PHAssetCollectionChangeRequest(for: album)?.title = name
+        }
+    }
+
+    func deleteAlbum(_ albumIdentifier: String) async throws(PhotoLibraryError) {
+        guard let album = fetchAlbum(albumIdentifier) else { return }
+        try await performChanges {
+            PHAssetCollectionChangeRequest.deleteAssetCollections([album] as NSArray)
+        }
+    }
+
+    func addAssets(_ assetIdentifiers: [String], toAlbum albumIdentifier: String) async throws(PhotoLibraryError) {
+        guard let album = fetchAlbum(albumIdentifier) else { return }
+        let assets = PHAsset.fetchAssets(withLocalIdentifiers: assetIdentifiers, options: nil)
+        try await performChanges {
+            PHAssetCollectionChangeRequest(for: album)?.addAssets(assets)
+        }
+    }
+
+    func removeAssets(_ assetIdentifiers: [String], fromAlbum albumIdentifier: String) async throws(PhotoLibraryError) {
+        guard let album = fetchAlbum(albumIdentifier) else { return }
+        let assets = PHAsset.fetchAssets(withLocalIdentifiers: assetIdentifiers, options: nil)
+        try await performChanges {
+            PHAssetCollectionChangeRequest(for: album)?.removeAssets(assets)
+        }
+    }
+
+    func deleteAssets(_ assetIdentifiers: [String]) async throws(PhotoLibraryError) {
+        let assets = PHAsset.fetchAssets(withLocalIdentifiers: assetIdentifiers, options: nil)
+        guard assets.firstObject != nil else { return }
+        try await performChanges {
+            PHAssetChangeRequest.deleteAssets(assets)
+        }
+    }
+
+    func assetExists(_ assetIdentifier: String) -> Bool {
+        PHAsset.fetchAssets(withLocalIdentifiers: [assetIdentifier], options: nil).firstObject != nil
+    }
+
+    func image(for assetIdentifier: String, targetSize: CGSize) async -> UIImage? {
+        guard let asset = PHAsset.fetchAssets(withLocalIdentifiers: [assetIdentifier], options: nil).firstObject else {
+            return nil
+        }
+        let options = PHImageRequestOptions()
+        options.deliveryMode = .highQualityFormat
+        options.isNetworkAccessAllowed = true
+        options.resizeMode = .fast
+        return await withCheckedContinuation { continuation in
+            // With `.highQualityFormat` the handler is called exactly once.
+            PHImageManager.default().requestImage(
+                for: asset,
+                targetSize: targetSize,
+                contentMode: .aspectFit,
+                options: options
+            ) { image, _ in
+                continuation.resume(returning: image)
+            }
+        }
+    }
+
+    // MARK: - Helpers
+
+    private func ensureAuthorized() throws(PhotoLibraryError) {
+        guard authorization.canSave else { throw .notAuthorized }
+    }
+
+    private func fetchAlbum(_ identifier: String) -> PHAssetCollection? {
+        PHAssetCollection.fetchAssetCollections(withLocalIdentifiers: [identifier], options: nil).firstObject
+    }
+
+    /// Runs a change block and returns the identifier it produced.
+    private func performChanges(_ changes: @escaping @Sendable () -> String?) async throws(PhotoLibraryError) -> String {
+        let box = IdentifierBox()
+        do {
+            try await library.performChanges {
+                box.value = changes()
+            }
+        } catch {
+            throw .changeFailed
+        }
+        guard let identifier = box.value else { throw .changeFailed }
+        return identifier
+    }
+
+    /// Runs a change block that produces no identifier.
+    private func performChanges(_ changes: @escaping @Sendable () -> Void) async throws(PhotoLibraryError) {
+        do {
+            try await library.performChanges(changes)
+        } catch {
+            throw .changeFailed
+        }
     }
 
     private static func map(_ status: PHAuthorizationStatus) -> PhotoLibraryAuthorization {
@@ -24,4 +144,10 @@ final class SystemPhotoLibraryService: PhotoLibraryService {
             .denied
         }
     }
+}
+
+/// Carries a value out of a PhotoKit change block, which runs on a background queue
+/// and finishes before `performChanges` returns.
+nonisolated private final class IdentifierBox: @unchecked Sendable {
+    var value: String?
 }

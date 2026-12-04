@@ -1,3 +1,4 @@
+import Foundation
 import SwiftData
 
 /// The composition root: the single place where concrete service implementations are created.
@@ -9,23 +10,61 @@ final class AppDependencies {
     let cameraService: any CameraService
     let photoLibraryService: any PhotoLibraryService
     let modelContainer: ModelContainer
+    let defaults: UserDefaults
 
     init(
         cameraService: any CameraService,
         photoLibraryService: any PhotoLibraryService,
-        modelContainer: ModelContainer
+        modelContainer: ModelContainer,
+        defaults: UserDefaults
     ) {
         self.cameraService = cameraService
         self.photoLibraryService = photoLibraryService
         self.modelContainer = modelContainer
+        self.defaults = defaults
+    }
+
+    /// Dependencies for the current launch: in-memory doubles for UI tests,
+    /// otherwise the real system frameworks.
+    static func forCurrentLaunch() -> AppDependencies {
+        LaunchArguments.isUITesting ? uiTesting() : live()
     }
 
     /// Dependencies backed by the real system frameworks.
+    /// On the Simulator, which has no camera, a simulated camera is used.
     static func live() -> AppDependencies {
-        AppDependencies(
-            cameraService: SystemCameraService(),
+        #if targetEnvironment(simulator)
+        let camera: any CameraService = SimulatedCameraService()
+        #else
+        let camera: any CameraService = SystemCameraService()
+        #endif
+        return AppDependencies(
+            cameraService: camera,
             photoLibraryService: SystemPhotoLibraryService(),
-            modelContainer: PersistenceController.makeContainer()
+            modelContainer: PersistenceController.makeContainer(),
+            defaults: .standard
         )
+    }
+
+    /// Dependencies for UI tests: nothing touches real data or asks for permissions.
+    static func uiTesting() -> AppDependencies {
+        let defaults = UserDefaults(suiteName: "PentimoUITests") ?? .standard
+        defaults.removePersistentDomain(forName: "PentimoUITests")
+        return AppDependencies(
+            cameraService: SimulatedCameraService(),
+            photoLibraryService: InMemoryPhotoLibraryService(),
+            modelContainer: PersistenceController.makeContainer(inMemory: true),
+            defaults: defaults
+        )
+    }
+}
+
+/// Launch arguments the app understands.
+enum LaunchArguments {
+    /// Passed by the UI tests to run the app with in-memory doubles.
+    static let uiTesting = "-uiTesting"
+
+    static var isUITesting: Bool {
+        ProcessInfo.processInfo.arguments.contains(uiTesting)
     }
 }
