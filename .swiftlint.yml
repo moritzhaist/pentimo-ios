@@ -1,0 +1,45 @@
+# SwiftLint configuration for Pentimo.
+# Run with `swiftlint` from the repository root (see README).
+
+included:
+  - Pentimo
+  - PentimoTests
+  - PentimoUITests
+
+excluded:
+  - DerivedData
+  - build
+
+opt_in_rules:
+  - closure_spacing
+  - contains_over_first_not_nil
+  - empty_count
+  - explicit_init
+  - fatal_error_message
+  - first_where
+  - implicitly_unwrapped_optional
+  - last_where
+  - modifier_order
+  - multiline_parameters
+  - operator_usage_whitespace
+  - private_swiftui_state
+  - redundant_nil_coalescing
+  - sorted_imports
+  - toggle_bool
+  - unneeded_parentheses_in_closure_argument
+  - vertical_whitespace_closing_braces
+
+line_length:
+  warning: 140
+  error: 200
+  ignores_comments: true
+
+identifier_name:
+  excluded:
+    - id
+
+type_body_length:
+  warning: 300
+
+file_length:
+  warning: 500
