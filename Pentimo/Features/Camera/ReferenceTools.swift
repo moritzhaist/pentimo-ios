@@ -23,7 +23,8 @@ struct ReferenceTools: View {
             Button {
                 Task { await viewModel.toggleOverlayStyle() }
             } label: {
-                Image(systemName: viewModel.overlayStyle == .edges ? "scribble.variable" : "photo")
+                // Mountain outlines read as "contours of the scene"; the tint shows whether the mode is on.
+                Image(systemName: "mountain.2")
                     .rotationEffect(iconRotation)
                     .frame(width: 22, height: 22)
             }
