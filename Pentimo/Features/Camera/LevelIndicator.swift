@@ -6,7 +6,8 @@ import SwiftUI
 /// lies right now: it turns when the iPhone is tilted sideways and moves up or down when the camera points
 /// higher or lower than for the reference. A small arrow below shows which way to turn when the compass
 /// direction differs. When everything matches, the line closes and turns green, and the iPhone taps lightly.
-/// Without reference attitude only the horizon is shown, as with the system level.
+/// Without reference attitude it helps to hold the iPhone straight: level horizon and the camera
+/// pointing at the horizon, so vertical lines stay parallel. An arrow at the side says which way to tilt.
 struct LevelIndicator: View {
     let deviation: AttitudeDeviation
     /// Keeps the level upright to the user when the iPhone is held sideways.
@@ -37,15 +38,23 @@ struct LevelIndicator: View {
 
             if let heading = deviation.heading, !deviation.isHeadingAligned {
                 HeadingHint(degrees: heading)
-                    .offset(y: 34)
+                    // Below the range the line moves in, so both never overlap.
+                    .offset(y: Self.maxOffset + 14)
+                    .transition(.opacity)
+            }
+
+            if let pitch = deviation.pitch, !deviation.isPitchAligned {
+                PitchHint(degrees: pitch)
+                    .offset(x: Self.markLength + Self.lineLength / 2 + Self.gap + 26)
                     .transition(.opacity)
             }
         }
         .shadow(color: .black.opacity(0.5), radius: 1)
-        .frame(width: 2 * Self.markLength + Self.lineLength + 2 * Self.gap, height: 2 * Self.maxOffset)
+        .frame(width: 2 * Self.markLength + Self.lineLength + 2 * Self.gap + 2 * 52, height: 2 * Self.maxOffset)
         .rotationEffect(iconRotation)
         .animation(.snappy, value: isAligned)
         .animation(.snappy, value: deviation.isHeadingAligned)
+        .animation(.snappy, value: deviation.isPitchAligned)
         .animation(.snappy, value: iconRotation)
         .sensoryFeedback(.alignment, trigger: isAligned) { _, aligned in aligned }
         .allowsHitTesting(false)
@@ -84,6 +93,23 @@ struct LevelIndicator: View {
                 : String(localized: "Turn \(Int(abs(heading).rounded()))° left"))
         }
         return Text(parts.joined(separator: ", "))
+    }
+}
+
+/// An arrow up or down with degrees: which way to tilt the iPhone forwards or backwards to point
+/// as high as the reference, or straight at the horizon without one.
+private struct PitchHint: View {
+    /// Current minus target pitch: positive means the camera points too high.
+    let degrees: Double
+
+    var body: some View {
+        VStack(spacing: 1) {
+            Image(systemName: degrees > 0 ? "chevron.down" : "chevron.up")
+            Text("\(Int(abs(degrees).rounded()))°")
+                .monospacedDigit()
+        }
+        .font(.caption.weight(.semibold))
+        .foregroundStyle(.white)
     }
 }
 

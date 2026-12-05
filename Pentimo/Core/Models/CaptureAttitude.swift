@@ -78,7 +78,8 @@ nonisolated struct CaptureAttitude: Codable, Hashable, Sendable {
 nonisolated struct AttitudeDeviation: Equatable, Sendable {
     /// Degrees the image must be turned counter-clockwise to match (current tilt − target tilt); `nil` if unknown.
     var tilt: Double?
-    /// Degrees the camera points higher than the target (current − target); `nil` without a target.
+    /// Degrees the camera points higher than the target (current − target). Without a target the
+    /// horizon is the target, so vertical lines stay parallel.
     var pitch: Double?
     /// Degrees the camera must turn clockwise (to the right) to match; `nil` without a target or compass.
     var heading: Double?
@@ -88,13 +89,14 @@ nonisolated struct AttitudeDeviation: Equatable, Sendable {
     static let pitchTolerance = 1.5
     static let headingTolerance = 3.0
 
-    /// Compares the current attitude with a target; without target, only the horizon is checked.
+    /// Compares the current attitude with a target; without target, with the iPhone held straight
+    /// (level horizon, camera pointing at the horizon).
     init(current: CaptureAttitude, target: CaptureAttitude?) {
         if let currentTilt = current.tilt {
             tilt = currentTilt - (target?.tilt ?? 0)
         }
+        pitch = current.pitch - (target?.pitch ?? 0)
         if let target {
-            pitch = current.pitch - target.pitch
             if let currentHeading = current.heading, let targetHeading = target.heading {
                 heading = CaptureAttitude.directionDifference(from: currentHeading, to: targetHeading)
             }

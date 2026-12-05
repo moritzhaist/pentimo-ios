@@ -41,7 +41,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   *From Series…*.
 - Level: every photo stores how the iPhone was held (tilt up/down, horizon tilt, compass direction).
   With such a photo as reference, a level in the middle of the image shows the difference and turns
-  green with a light tap when it matches; with the grid on, it works as a plain horizon level.
+  green with a light tap when it matches; with the grid on and no such reference, it helps to hold
+  the iPhone straight (level horizon, camera at the horizon, with an arrow for tilting forwards or backwards).
 - Alignment guide: the camera image is compared with the reference a few times per second (by their
   outlines, so changed colours and seasons matter little). A capsule at the top says what to do
   ("Further left", "Closer" …) with a match in percent, and turns green with a tap when lined up.

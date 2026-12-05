@@ -53,8 +53,9 @@ Each photo taken changes the scene's "season", so overlays show visible differen
 Best tried on the iPhone: the Simulator has no motion sensors and a fixed sample scene.
 
 - Switch the grid on: a level appears in the middle. Tilt the iPhone sideways: the middle line turns
-  like the horizon; held straight, the line closes and turns green, and the iPhone taps lightly.
-  Also try it held sideways.
+  like the horizon. Tilt it forwards or backwards: the line moves up or down and an arrow with
+  degrees at the right says which way to tilt. Held straight (camera at the horizon), the line
+  closes and turns green, and the iPhone taps lightly. Also try it held sideways.
 - Take a photo of a scene, then use it as reference (*Use Last Photo*). The level now compares with
   that photo, even with the grid off: point higher or lower and the line moves up or down; turn
   left or right and a small arrow with degrees appears below it. Back in the same position, it turns green.

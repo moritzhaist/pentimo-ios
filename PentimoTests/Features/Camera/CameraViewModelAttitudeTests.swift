@@ -69,7 +69,8 @@ struct CameraViewModelAttitudeTests {
         viewModel.toggleGrid()
 
         #expect(viewModel.attitudeDeviation?.tilt == -1)
-        #expect(viewModel.attitudeDeviation?.pitch == nil)
+        #expect(viewModel.attitudeDeviation?.pitch == 3)
+        #expect(viewModel.attitudeDeviation?.heading == nil)
     }
 
     @Test("Removing the reference forgets its attitude")

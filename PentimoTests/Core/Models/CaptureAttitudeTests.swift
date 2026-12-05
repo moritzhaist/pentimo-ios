@@ -94,13 +94,15 @@ struct CaptureAttitudeTests {
 
 @Suite("AttitudeDeviation")
 struct AttitudeDeviationTests {
-    @Test("Without a target only the horizon counts")
+    @Test("Without a target, the iPhone must be held straight: level horizon, camera at the horizon")
     func levelOnly() {
-        let deviation = AttitudeDeviation(current: CaptureAttitude(pitch: 20, tilt: 0.5, heading: 40), target: nil)
+        let tiltedForward = AttitudeDeviation(current: CaptureAttitude(pitch: 20, tilt: 0.5, heading: 40), target: nil)
+        let straight = AttitudeDeviation(current: CaptureAttitude(pitch: -1, tilt: 0.5, heading: 40), target: nil)
 
-        #expect(deviation.pitch == nil)
-        #expect(deviation.heading == nil)
-        #expect(deviation.isAligned)
+        #expect(tiltedForward.pitch == 20)
+        #expect(tiltedForward.heading == nil)
+        #expect(!tiltedForward.isAligned)
+        #expect(straight.isAligned)
     }
 
     @Test("With a target, pitch, tilt and heading must all match")
