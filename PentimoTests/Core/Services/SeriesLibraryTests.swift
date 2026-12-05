@@ -119,4 +119,47 @@ struct SeriesLibraryTests {
 
         #expect(series.latestPhoto?.location == nil)
     }
+
+    @Test("Every photo is remembered as recent, newest first, also across launches")
+    func recentPhotos() async throws {
+        try await library.save(photo, to: .libraryOnly)
+        try await library.save(photo, to: .newSeries(name: "Garden"))
+
+        #expect(library.recentPhotos.count == 2)
+        #expect(library.lastPhotoIdentifier == library.recentPhotos.first?.assetIdentifier)
+        let reopened = SeriesLibrary(
+            store: SwiftDataSeriesStore(context: test.container.mainContext),
+            photoLibrary: test.photos,
+            defaults: test.defaults
+        )
+        #expect(reopened.recentPhotos == library.recentPhotos)
+        #expect(reopened.availableRecentPhotos().map(\.assetIdentifier) == library.recentPhotos.reversed().map(\.assetIdentifier))
+    }
+
+    @Test("A photo saved only to the library can be added to a series later, once")
+    func addRecentPhotoLater() async throws {
+        let place = GeoCoordinate(latitude: 47.5, longitude: 9.7)
+        try await library.save(photo, to: .libraryOnly, location: place)
+        let recent = try #require(library.recentPhotos.first)
+
+        let series = try #require(try await library.add(recent, to: .newSeries(name: "Garden")))
+        try await library.add(recent, to: .series(series))
+
+        #expect(series.photoCount == 1)
+        #expect(series.latestPhoto?.assetIdentifier == recent.assetIdentifier)
+        #expect(series.latestPhoto?.location == place)
+        #expect(series.zoomFactor == 2)
+        #expect(library.series(containing: recent.assetIdentifier).map(\.name) == ["Garden"])
+        #expect(test.photos.albums[series.albumIdentifier ?? ""]?.assets == [recent.assetIdentifier])
+    }
+
+    @Test("Photos deleted in the Photos app are not offered")
+    func deletedRecentPhotosAreHidden() async throws {
+        try await library.save(photo, to: .libraryOnly)
+        let recent = try #require(library.recentPhotos.first)
+
+        try await test.photos.deleteAssets([recent.assetIdentifier])
+
+        #expect(library.availableRecentPhotos().isEmpty)
+    }
 }

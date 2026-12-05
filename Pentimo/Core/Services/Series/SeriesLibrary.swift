@@ -38,16 +38,21 @@ final class SeriesLibrary {
     /// All series, most recently used first.
     private(set) var series: [Series] = []
 
-    /// The asset identifier of the last photo taken with Pentimo, kept across launches.
-    private(set) var lastPhotoIdentifier: String? {
-        didSet { defaults.set(lastPhotoIdentifier, forKey: Self.lastPhotoKey) }
+    /// Photos taken with Pentimo, newest first, kept across launches.
+    private(set) var recentPhotos: [RecentPhoto] {
+        didSet { defaults.set(try? JSONEncoder().encode(recentPhotos), forKey: Self.recentPhotosKey) }
+    }
+
+    /// The asset identifier of the last photo taken with Pentimo.
+    var lastPhotoIdentifier: String? {
+        recentPhotos.first?.assetIdentifier
     }
 
     init(store: any SeriesStore, photoLibrary: any PhotoLibraryService, defaults: UserDefaults) {
         self.store = store
         self.photoLibrary = photoLibrary
         self.defaults = defaults
-        lastPhotoIdentifier = defaults.string(forKey: Self.lastPhotoKey)
+        recentPhotos = Self.loadRecentPhotos(from: defaults)
         reload()
     }
 
@@ -79,8 +84,20 @@ final class SeriesLibrary {
         } catch {
             throw SeriesLibraryError(error)
         }
-        lastPhotoIdentifier = assetIdentifier
+        let recent = RecentPhoto(
+            assetIdentifier: assetIdentifier,
+            capturedAt: capturedAt,
+            zoomFactor: photo.zoomFactor,
+            location: location
+        )
+        recentPhotos = Array(([recent] + recentPhotos).prefix(Self.recentPhotoLimit))
+        return try await add(recent, to: destination)
+    }
 
+    /// Adds a photo taken earlier to a series, for example from the last-photo viewer.
+    /// - Returns: The series the photo was added to; `nil` for ``PhotoDestination/libraryOnly``.
+    @discardableResult
+    func add(_ photo: RecentPhoto, to destination: PhotoDestination) async throws(SeriesLibraryError) -> Series? {
         let target: Series
         switch destination {
         case .libraryOnly:
@@ -90,11 +107,28 @@ final class SeriesLibrary {
         case .newSeries(let name):
             target = try await createSeries(named: name)
         }
-        try await add(
-            SeriesPhoto(assetIdentifier: assetIdentifier, capturedAt: capturedAt, zoomFactor: photo.zoomFactor, location: location),
-            to: target
+        guard !(target.photos ?? []).contains(where: { $0.assetIdentifier == photo.assetIdentifier }) else {
+            return target
+        }
+        let location = target.recordsLocation ? photo.location : nil
+        let seriesPhoto = SeriesPhoto(
+            assetIdentifier: photo.assetIdentifier,
+            capturedAt: photo.capturedAt,
+            zoomFactor: photo.zoomFactor,
+            location: location
         )
+        try await add(seriesPhoto, to: target)
         return target
+    }
+
+    /// The photos taken with Pentimo that are still in the photo library, oldest first.
+    func availableRecentPhotos() -> [RecentPhoto] {
+        recentPhotos.filter { photoLibrary.assetExists($0.assetIdentifier) }.reversed()
+    }
+
+    /// The series a photo belongs to, if any.
+    func series(containing assetIdentifier: String) -> [Series] {
+        series.filter { ($0.photos ?? []).contains { $0.assetIdentifier == assetIdentifier } }
     }
 
     /// Removes a photo from a series and its album; the photo stays in the photo library.
@@ -220,5 +254,20 @@ final class SeriesLibrary {
         return trimmed.isEmpty ? String(localized: "Untitled Series") : trimmed
     }
 
-    private static let lastPhotoKey = "lastCapturedAssetIdentifier"
+    /// Reads the recent photos; takes over the single last photo stored by earlier versions.
+    private static func loadRecentPhotos(from defaults: UserDefaults) -> [RecentPhoto] {
+        if let data = defaults.data(forKey: recentPhotosKey),
+           let photos = try? JSONDecoder().decode([RecentPhoto].self, from: data) {
+            return photos
+        }
+        if let legacy = defaults.string(forKey: legacyLastPhotoKey) {
+            return [RecentPhoto(assetIdentifier: legacy, capturedAt: .now, zoomFactor: nil, location: nil)]
+        }
+        return []
+    }
+
+    private static let recentPhotosKey = "recentPhotos"
+    private static let legacyLastPhotoKey = "lastCapturedAssetIdentifier"
+    /// How many recent photos are remembered.
+    private static let recentPhotoLimit = 200
 }

@@ -62,7 +62,7 @@ struct CameraTopBar: View {
     }
 }
 
-/// Zoom levels, shutter and last photo at the bottom of the camera screen.
+/// Zoom, last photo, shutter and reference at the bottom of the camera screen.
 struct CameraBottomBar: View {
     let viewModel: CameraViewModel
     let iconRotation: Angle
@@ -104,7 +104,9 @@ struct CameraBottomBar: View {
             .clipShape(.rect(cornerRadius: 8))
             .rotationEffect(iconRotation)
         }
-        .accessibilityLabel("Series")
+        .disabled(viewModel.lastPhotoThumbnail == nil)
+        .accessibilityLabel("Last Photo")
+        .accessibilityIdentifier("lastPhoto")
     }
 }
 
