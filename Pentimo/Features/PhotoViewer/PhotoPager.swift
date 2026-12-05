@@ -5,15 +5,16 @@ import SwiftUI
 /// With `showsInfo` an info panel at the bottom shows when, where and how each photo was taken.
 struct PhotoPager<Item: PhotoItem>: View {
     let items: [Item]
-    @Binding var selection: Item.ID?
+    /// The asset identifier of the photo on screen.
+    @Binding var selection: String?
     let library: SeriesLibrary
     let showsInfo: Bool
 
     var body: some View {
         TabView(selection: $selection) {
-            ForEach(items) { item in
+            ForEach(items, id: \.assetIdentifier) { item in
                 PhotoPage(item: item, library: library, showsInfo: showsInfo)
-                    .tag(Optional(item.id))
+                    .tag(Optional(item.assetIdentifier))
             }
         }
         .tabViewStyle(.page(indexDisplayMode: .never))
@@ -76,14 +77,14 @@ struct PhotoInfoButton: View {
 struct SeriesPhotoViewer: View {
     let photos: [SeriesPhoto]
     let library: SeriesLibrary
-    @State private var selection: SeriesPhoto.ID?
+    @State private var selection: String?
     @State private var showsInfo = false
     @Environment(\.dismiss) private var dismiss
 
     init(photos: [SeriesPhoto], startingAt photo: SeriesPhoto, library: SeriesLibrary) {
         self.photos = photos
         self.library = library
-        _selection = State(initialValue: photo.id)
+        _selection = State(initialValue: photo.assetIdentifier)
     }
 
     var body: some View {
@@ -109,7 +110,7 @@ struct SeriesPhotoViewer: View {
 
     /// "3 of 7" under the date, so it is clear where in the series the photo is.
     @ViewBuilder private var title: some View {
-        if let index = photos.firstIndex(where: { $0.id == selection }) {
+        if let index = photos.firstIndex(where: { $0.assetIdentifier == selection }) {
             VStack(spacing: 0) {
                 Text(photos[index].capturedAt, format: .dateTime.day().month(.wide).year())
                     .font(.headline)
