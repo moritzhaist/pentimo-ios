@@ -29,7 +29,7 @@ final class SeriesTests: XCTestCase {
         app.buttons["addToActiveSeries"].tap()
 
         // Browse the series.
-        app.buttons["Series"].tap()
+        app.buttons["openSeries"].tap()
         let row = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Garden,")).firstMatch
         XCTAssertTrue(row.waitForExistence(timeout: 5))
         attachScreenshot(of: app, named: "series-list")
@@ -41,5 +41,43 @@ final class SeriesTests: XCTestCase {
         app.buttons["newPhotoInSeries"].tap()
         XCTAssertTrue(app.sliders["Reference Opacity"].waitForExistence(timeout: 5))
         attachScreenshot(of: app, named: "series-continue")
+    }
+
+    @MainActor
+    func testAddLastPhotoToSeriesLater() throws {
+        let app = XCUIApplication.launchedForTesting()
+        let shutter = app.buttons["shutter"]
+        XCTAssertTrue(shutter.waitForExistence(timeout: 5))
+
+        shutter.tap()
+        XCTAssertTrue(app.buttons["saveOnly"].waitForExistence(timeout: 5))
+        app.buttons["saveOnly"].tap()
+
+        // The thumbnail opens the photo just taken.
+        let lastPhoto = app.buttons["lastPhoto"]
+        XCTAssertTrue(lastPhoto.waitForExistence(timeout: 5))
+        let enabled = NSPredicate(format: "isEnabled == true")
+        expectation(for: enabled, evaluatedWith: lastPhoto)
+        waitForExpectations(timeout: 5)
+        lastPhoto.tap()
+        let addToSeries = app.buttons["addRecentToSeries"]
+        XCTAssertTrue(addToSeries.waitForExistence(timeout: 5))
+        attachScreenshot(of: app, named: "recent-photo")
+
+        addToSeries.tap()
+        let nameField = app.textFields["newSeriesName"]
+        XCTAssertTrue(nameField.waitForExistence(timeout: 5))
+        nameField.tap()
+        nameField.typeText("Bridge\n")
+
+        let inSeries = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Bridge")).firstMatch
+        XCTAssertTrue(inSeries.waitForExistence(timeout: 5))
+        attachScreenshot(of: app, named: "recent-photo-in-series")
+        app.buttons["closeRecentPhotos"].tap()
+
+        // The series button at the top lists the new series.
+        app.buttons["openSeries"].tap()
+        let row = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Bridge,")).firstMatch
+        XCTAssertTrue(row.waitForExistence(timeout: 5))
     }
 }

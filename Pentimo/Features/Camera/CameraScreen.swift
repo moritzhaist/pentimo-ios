@@ -11,6 +11,7 @@ struct CameraScreen: View {
     @State private var pickedReference: PhotosPickerItem?
     @State private var isShowingSeries = false
     @State private var isShowingRecentPhotos = false
+    @State private var isPickingSeriesReference = false
     /// The zoom when the current pinch began.
     @State private var pinchStartFactor: Double?
     @Environment(\.scenePhase) private var scenePhase
@@ -24,7 +25,7 @@ struct CameraScreen: View {
         ZStack {
             Color.black.ignoresSafeArea()
             VStack(spacing: 0) {
-                CameraTopBar(viewModel: viewModel, iconRotation: iconRotation)
+                CameraTopBar(viewModel: viewModel, iconRotation: iconRotation) { isShowingSeries = true }
                 Spacer(minLength: 0)
                 viewfinder
                 Spacer(minLength: 0)
@@ -32,6 +33,7 @@ struct CameraScreen: View {
                     viewModel: viewModel,
                     iconRotation: iconRotation,
                     pickReference: { isPickingReference = true },
+                    pickSeriesReference: { isPickingSeriesReference = true },
                     onThumbnailTap: { isShowingRecentPhotos = true }
                 )
             }
@@ -54,6 +56,13 @@ struct CameraScreen: View {
                 Task { await viewModel.startNewPhoto(in: series) }
             }
             .onAppear { OrientationLock.set(.allButUpsideDown) }
+        }
+        .sheet(isPresented: $isPickingSeriesReference, onDismiss: seriesDidClose) {
+            SeriesReferencePicker(library: viewModel.seriesLibrary) { series in
+                isPickingSeriesReference = false
+                Task { await viewModel.startNewPhoto(in: series) }
+            }
+            .presentationDetents([.medium, .large])
         }
         .fullScreenCover(isPresented: $isShowingRecentPhotos, onDismiss: seriesDidClose) {
             RecentPhotosScreen(viewModel: RecentPhotosViewModel(library: viewModel.seriesLibrary)) { photo in

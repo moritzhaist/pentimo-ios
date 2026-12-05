@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Overview of all series. Opened from the thumbnail next to the shutter.
+/// Overview of all series. Opened with the Series button at the top of the camera.
 struct SeriesListScreen: View {
     @State private var viewModel: SeriesListViewModel
     /// Called when the user wants to take the next photo of a series.

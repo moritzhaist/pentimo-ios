@@ -29,9 +29,9 @@ struct RecentPhotosScreen: View {
                     pages
                 }
             }
-            .navigationTitle(title)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { toolbar }
+            .safeAreaInset(edge: .bottom) { actions }
             .navigationDestination(isPresented: $isChoosingSeries) {
                 SeriesPicker(library: viewModel.library) { destination in
                     Task {
@@ -43,12 +43,15 @@ struct RecentPhotosScreen: View {
             }
             .errorAlert(message: $viewModel.errorMessage)
         }
+        // Photos are viewed on black, like in the Photos app.
+        .environment(\.colorScheme, .dark)
     }
 
     private var pages: some View {
         TabView(selection: $viewModel.selection) {
             ForEach(viewModel.photos) { photo in
                 RecentPhotoPage(photo: photo, library: viewModel.library)
+                    .accessibilityIdentifier("recentPhoto")
                     .tag(Optional(photo.id))
             }
         }
@@ -56,27 +59,51 @@ struct RecentPhotosScreen: View {
         .background(.black)
     }
 
-    private var title: Text {
-        guard let photo = viewModel.selectedPhoto else { return Text("Photos") }
-        return Text(photo.capturedAt, format: .dateTime.day().month().year().hour().minute())
+    /// Date and time of the photo on screen, like the title in the Photos app.
+    @ViewBuilder private var title: some View {
+        if let photo = viewModel.selectedPhoto {
+            VStack(spacing: 0) {
+                Text(photo.capturedAt, format: .dateTime.day().month(.wide).year())
+                    .font(.headline)
+                Text(photo.capturedAt, format: .dateTime.hour().minute())
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+        } else {
+            Text("Photos")
+                .font(.headline)
+        }
+    }
+
+    /// The actions for the photo on screen, spelled out so they are easy to tell apart.
+    @ViewBuilder private var actions: some View {
+        if let photo = viewModel.selectedPhoto {
+            HStack(spacing: Theme.spacing) {
+                Button {
+                    useAsReference(photo)
+                } label: {
+                    Label("Use as Reference", systemImage: "square.2.layers.3d")
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.glass)
+                .accessibilityIdentifier("useAsReference")
+                seriesButton
+            }
+            .controlSize(.large)
+            .lineLimit(1)
+            .font(.subheadline.weight(.semibold))
+            .padding(.horizontal)
+            .padding(.bottom, 8)
+        }
     }
 
     @ToolbarContentBuilder private var toolbar: some ToolbarContent {
+        ToolbarItem(placement: .principal) {
+            title
+        }
         ToolbarItem(placement: .confirmationAction) {
             Button("Done", systemImage: "checkmark") { dismiss() }
                 .accessibilityIdentifier("closeRecentPhotos")
-        }
-        if let photo = viewModel.selectedPhoto {
-            ToolbarItem(placement: .bottomBar) {
-                Button("Use as Reference", systemImage: "square.2.layers.3d") {
-                    useAsReference(photo)
-                }
-                .accessibilityIdentifier("useAsReference")
-            }
-            ToolbarSpacer(.flexible, placement: .bottomBar)
-            ToolbarItem(placement: .bottomBar) {
-                seriesButton
-            }
         }
     }
 
@@ -86,19 +113,20 @@ struct RecentPhotosScreen: View {
         Button {
             isChoosingSeries = true
         } label: {
-            if names.isEmpty {
-                Label("Add to Series", systemImage: "square.stack.3d.up")
-                    .labelStyle(.titleAndIcon)
-            } else {
-                Label {
-                    Text("In “\(names.formatted(.list(type: .and)))”")
-                        .lineLimit(1)
-                } icon: {
-                    Image(systemName: "square.stack.3d.up.fill")
+            Group {
+                if names.isEmpty {
+                    Label("Add to Series", systemImage: "square.stack.3d.up")
+                } else {
+                    Label {
+                        Text("In “\(names.formatted(.list(type: .and)))”")
+                    } icon: {
+                        Image(systemName: "checkmark.circle.fill")
+                    }
                 }
-                .labelStyle(.titleAndIcon)
             }
+            .frame(maxWidth: .infinity)
         }
+        .buttonStyle(.glassProminent)
         .accessibilityIdentifier("addRecentToSeries")
     }
 }

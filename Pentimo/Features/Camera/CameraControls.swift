@@ -1,9 +1,10 @@
 import SwiftUI
 
-/// Tools at the top of the camera screen: flash, grid and the active series.
+/// Tools at the top of the camera screen: flash, grid, the active series and the series overview.
 struct CameraTopBar: View {
     let viewModel: CameraViewModel
     let iconRotation: Angle
+    var openSeries: () -> Void = {}
 
     var body: some View {
         HStack(spacing: Theme.spacing) {
@@ -35,6 +36,20 @@ struct CameraTopBar: View {
                 ActiveSeriesChip(name: series.name, end: viewModel.endSeries)
             }
             Spacer()
+            Button(action: openSeries) {
+                Label {
+                    Text("Series")
+                } icon: {
+                    Image(systemName: "square.stack.3d.up")
+                        .rotationEffect(iconRotation)
+                }
+                .labelStyle(.titleAndIcon)
+                .font(.footnote.weight(.semibold))
+                .frame(height: 24)
+            }
+            .tint(.white)
+            .buttonBorderShape(.capsule)
+            .accessibilityIdentifier("openSeries")
         }
         .font(.body)
         .buttonStyle(.glass)
@@ -67,6 +82,7 @@ struct CameraBottomBar: View {
     let viewModel: CameraViewModel
     let iconRotation: Angle
     var pickReference: () -> Void = {}
+    var pickSeriesReference: () -> Void = {}
     var onThumbnailTap: () -> Void = {}
 
     var body: some View {
@@ -80,7 +96,12 @@ struct CameraBottomBar: View {
                 }
                 .disabled(viewModel.status != .running)
                 Spacer()
-                ReferenceMenu(viewModel: viewModel, iconRotation: iconRotation, pickReference: pickReference)
+                ReferenceMenu(
+                    viewModel: viewModel,
+                    iconRotation: iconRotation,
+                    pickReference: pickReference,
+                    pickSeriesReference: pickSeriesReference
+                )
             }
             .padding(.horizontal, 28)
         }
@@ -140,6 +161,7 @@ struct ReferenceMenu: View {
     let viewModel: CameraViewModel
     let iconRotation: Angle
     let pickReference: () -> Void
+    var pickSeriesReference: () -> Void = {}
 
     var body: some View {
         Menu {
@@ -148,6 +170,9 @@ struct ReferenceMenu: View {
                 Button("Use Last Photo", systemImage: "clock.arrow.circlepath") {
                     Task { await viewModel.useLastPhotoAsReference() }
                 }
+            }
+            if !viewModel.seriesLibrary.series.isEmpty {
+                Button("From Series…", systemImage: "square.stack.3d.up", action: pickSeriesReference)
             }
             if viewModel.reference != nil {
                 Divider()
