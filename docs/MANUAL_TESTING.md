@@ -4,6 +4,12 @@ What to try after each feature, in the Simulator (⌘R in Xcode) or on an iPhone
 The Simulator has no camera; Pentimo shows a drawn sample scene there instead.
 Each photo taken changes the scene's "season", so overlays show visible differences.
 
+## Onboarding
+
+- On first launch three pages appear. *Continue* walks through them, *Skip* goes straight to the camera.
+- Page 2 lets you allow camera and photo access; the rows show a check mark once allowed.
+- To see the onboarding again, delete the app and install it again.
+
 ## Camera
 
 - The app opens directly in the camera. Allow camera access when asked.

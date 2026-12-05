@@ -71,6 +71,26 @@
         }
       }
     },
+    "Allow" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erlauben"
+          }
+        }
+      }
+    },
+    "Allowed" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erlaubt"
+          }
+        }
+      }
+    },
     "Automatic" : {
       "localizations" : {
         "de" : {
@@ -97,6 +117,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vorher und nachher"
+          }
+        }
+      }
+    },
+    "Camera" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kamera"
           }
         }
       }
@@ -131,6 +161,16 @@
         }
       }
     },
+    "Choose a reference with the button next to the shutter, or just take your first photo and start a series." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wähle mit der Taste neben dem Auslöser eine Vorlage, oder mach einfach dein erstes Foto und starte eine Serie."
+          }
+        }
+      }
+    },
     "Choose from Library" : {
       "localizations" : {
         "de" : {
@@ -147,6 +187,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vergleichen"
+          }
+        }
+      }
+    },
+    "Continue" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weiter"
           }
         }
       }
@@ -381,6 +431,16 @@
         }
       }
     },
+    "Open Camera" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kamera öffnen"
+          }
+        }
+      }
+    },
     "Open Settings" : {
       "localizations" : {
         "de" : {
@@ -411,6 +471,16 @@
         }
       }
     },
+    "Pentimo lays an earlier photo over the camera image. Line both up and take the picture – summer and winter, before and after." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pentimo legt ein früheres Foto über das Kamerabild. Richte beides aufeinander aus und lös aus – Sommer und Winter, vorher und nachher."
+          }
+        }
+      }
+    },
     "Pentimo needs access to the camera. You can allow it in Settings." : {
       "localizations" : {
         "de" : {
@@ -431,12 +501,42 @@
         }
       }
     },
+    "Permissions" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Berechtigungen"
+          }
+        }
+      }
+    },
     "Photo no longer in library" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Foto nicht mehr in der Mediathek"
+          }
+        }
+      }
+    },
+    "Photos" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fotos"
+          }
+        }
+      }
+    },
+    "Ready" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los geht’s"
           }
         }
       }
@@ -501,6 +601,16 @@
         }
       }
     },
+    "Same Scene, Again and Again" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dasselbe Motiv, immer wieder"
+          }
+        }
+      }
+    },
     "Save Only" : {
       "localizations" : {
         "de" : {
@@ -541,12 +651,32 @@
         }
       }
     },
+    "Settings" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Einstellungen"
+          }
+        }
+      }
+    },
     "Show Reference" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vorlage einblenden"
+          }
+        }
+      }
+    },
+    "Skip" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Überspringen"
           }
         }
       }
@@ -671,6 +801,26 @@
         }
       }
     },
+    "To save photos, show earlier ones and keep series in albums." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Um Fotos zu speichern, frühere anzuzeigen und Serien in Alben abzulegen."
+          }
+        }
+      }
+    },
+    "To take photos." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Um Fotos aufzunehmen."
+          }
+        }
+      }
+    },
     "Turn your iPhone sideways for this photo" : {
       "localizations" : {
         "de" : {
@@ -697,6 +847,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Letztes Foto verwenden"
+          }
+        }
+      }
+    },
+    "Your photos stay with you. Pentimo uploads nothing and tracks nothing." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Fotos bleiben bei dir. Pentimo lädt nichts hoch und verfolgt nichts."
           }
         }
       }

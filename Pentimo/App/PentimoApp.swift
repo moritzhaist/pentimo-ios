@@ -4,7 +4,7 @@ import SwiftUI
 /// The app entry point.
 ///
 /// Builds the dependencies once and hands them to the view hierarchy.
-/// The app starts directly in the camera, like the system Camera app.
+/// After the onboarding on first launch, the app starts directly in the camera, like the system Camera app.
 @main
 struct PentimoApp: App {
     @UIApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
@@ -12,10 +12,7 @@ struct PentimoApp: App {
 
     var body: some Scene {
         WindowGroup {
-            CameraScreen(viewModel: CameraViewModel(
-                cameraService: dependencies.cameraService,
-                library: dependencies.seriesLibrary
-            ))
+            RootView(dependencies: dependencies)
         }
         .modelContainer(dependencies.modelContainer)
     }

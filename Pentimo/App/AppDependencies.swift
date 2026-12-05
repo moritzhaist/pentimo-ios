@@ -56,6 +56,9 @@ final class AppDependencies {
     static func uiTesting() -> AppDependencies {
         let defaults = UserDefaults(suiteName: "PentimoUITests") ?? .standard
         defaults.removePersistentDomain(forName: "PentimoUITests")
+        if !LaunchArguments.showsOnboarding {
+            defaults.set(true, forKey: OnboardingViewModel.completedKey)
+        }
         return AppDependencies(
             cameraService: SimulatedCameraService(),
             photoLibraryService: InMemoryPhotoLibraryService(),
@@ -70,7 +73,14 @@ enum LaunchArguments {
     /// Passed by the UI tests to run the app with in-memory doubles.
     static let uiTesting = "-uiTesting"
 
+    /// Passed by UI tests that test the onboarding itself.
+    static let showOnboarding = "-showOnboarding"
+
     static var isUITesting: Bool {
         ProcessInfo.processInfo.arguments.contains(uiTesting)
+    }
+
+    static var showsOnboarding: Bool {
+        ProcessInfo.processInfo.arguments.contains(showOnboarding)
     }
 }
