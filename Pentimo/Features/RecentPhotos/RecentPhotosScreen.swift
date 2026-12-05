@@ -34,7 +34,7 @@ struct RecentPhotosScreen: View {
             .toolbar { toolbar }
             .safeAreaInset(edge: .bottom) { actions }
             .navigationDestination(isPresented: $isChoosingSeries) {
-                SeriesPicker(library: viewModel.library) { destination in
+                SeriesPicker(library: viewModel.library, assetIdentifier: viewModel.selection) { destination in
                     Task {
                         if await viewModel.addSelectedPhoto(to: destination) {
                             isChoosingSeries = false
@@ -114,11 +114,17 @@ struct RecentPhotosScreen: View {
                 if names.isEmpty {
                     Label("Add to Series", systemImage: "square.stack.3d.up")
                 } else {
+                    // Tapping adds the photo to another series as well.
                     Label {
-                        Text("In “\(names.formatted(.list(type: .and)))”")
+                        if names.count == 1, let name = names.first {
+                            Text("In “\(name)”")
+                        } else {
+                            Text("In \(names.count) Series")
+                        }
                     } icon: {
                         Image(systemName: "checkmark.circle.fill")
                     }
+                    .accessibilityHint("Adds the photo to another series too.")
                 }
             }
             .frame(maxWidth: .infinity)

@@ -82,7 +82,8 @@ extension View {
             Button("Delete Series, Keep Photos", role: .destructive) { delete(item, false) }
             Button("Delete Series and Photos", role: .destructive) { delete(item, true) }
         } message: { _ in
-            Text("The album is removed. Photos stay in your photo library unless you delete them too.")
+            // swiftlint:disable:next line_length
+            Text("The album is removed. Photos stay in your photo library unless you delete them too. Photos that are also in another series are always kept.")
         }
     }
 

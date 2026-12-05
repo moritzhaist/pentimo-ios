@@ -100,6 +100,16 @@
         }
       }
     },
+    "Adds the photo to another series too." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fügt das Foto zusätzlich einer weiteren Serie hinzu."
+          }
+        }
+      }
+    },
     "After" : {
       "localizations" : {
         "de" : {
@@ -146,6 +156,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Erlaubt"
+          }
+        }
+      }
+    },
+    "Already in this series" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bereits in dieser Serie"
           }
         }
       }
@@ -456,6 +476,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Halte dein iPhone für dieses Foto hochkant"
+          }
+        }
+      }
+    },
+    "In %lld Series" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In %lld Serien"
+          }
+        }
+      }
+    },
+    "In series: %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In Serien: %@"
           }
         }
       }
@@ -1060,12 +1100,12 @@
         }
       }
     },
-    "The album is removed. Photos stay in your photo library unless you delete them too." : {
+    "The album is removed. Photos stay in your photo library unless you delete them too. Photos that are also in another series are always kept." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Das Album wird entfernt. Die Fotos bleiben in deiner Mediathek, außer du löschst sie mit."
+            "value" : "Das Album wird entfernt. Die Fotos bleiben in deiner Mediathek, außer du löschst sie mit. Fotos, die auch in einer anderen Serie sind, bleiben immer erhalten."
           }
         }
       }

@@ -80,6 +80,11 @@ Best tried on the iPhone: the Simulator has no motion sensors and a fixed sample
   reference and the zoom of that photo is set again.
 - In the Photos app, the album "Garden" contains the series photos.
 - Swipe left on a series › *Delete*: choose to keep or delete the photos.
+- A photo can be in several series: tap the thumbnail next to the shutter, open a photo that is
+  already in a series and tap *In “…”*. The list marks that series with a check mark; choose
+  another one. The button then says *In 2 Series*, and the info button lists both.
+- Delete one of the two series together with its photos: the shared photo stays in the photo
+  library and in the other series.
 
 ## Location
 

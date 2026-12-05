@@ -175,4 +175,32 @@ struct SeriesLibraryTests {
 
         #expect(library.availableRecentPhotos().isEmpty)
     }
+
+    @Test("A photo can belong to several series")
+    func photoInSeveralSeries() async throws {
+        let garden = try #require(try await library.save(photo, to: .newSeries(name: "Garden")))
+        let recent = try #require(library.recentPhotos.first)
+
+        let walk = try #require(try await library.add(recent, to: .newSeries(name: "Walk")))
+
+        #expect(library.series(containing: recent.assetIdentifier).count == 2)
+        #expect(garden.photoCount == 1)
+        #expect(walk.photoCount == 1)
+        #expect(test.photos.albums[walk.albumIdentifier ?? ""]?.assets == [recent.assetIdentifier])
+    }
+
+    @Test("Deleting a series with its photos keeps photos that are also in another series")
+    func deleteKeepsSharedPhotos() async throws {
+        let garden = try #require(try await library.save(photo, to: .newSeries(name: "Garden")))
+        let shared = try #require(library.recentPhotos.first)
+        try await library.add(shared, to: .newSeries(name: "Walk"))
+        try await library.save(photo, to: .series(garden))
+        let onlyInGarden = try #require(library.recentPhotos.first)
+
+        try await library.delete(garden, deletingPhotos: true)
+
+        #expect(test.photos.photos[shared.assetIdentifier] != nil)
+        #expect(test.photos.photos[onlyInGarden.assetIdentifier] == nil)
+        #expect(library.series.map(\.name) == ["Walk"])
+    }
 }

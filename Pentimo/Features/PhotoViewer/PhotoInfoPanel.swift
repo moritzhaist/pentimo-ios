@@ -42,6 +42,16 @@ struct PhotoInfoPanel<Item: PhotoItem>: View {
                 .padding(.vertical, 6)
                 .background(.white.opacity(0.08), in: .rect(cornerRadius: 8))
             }
+            if !seriesNames.isEmpty {
+                Label {
+                    Text(seriesNames.formatted(.list(type: .and)))
+                } icon: {
+                    Image(systemName: "square.stack.3d.up")
+                }
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+                .accessibilityLabel(Text("In series: \(seriesNames.formatted(.list(type: .and)))"))
+            }
             if let location = item.location {
                 SmallPhotoMap(location: location)
                     .frame(height: 90)
@@ -56,6 +66,11 @@ struct PhotoInfoPanel<Item: PhotoItem>: View {
         }
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier("photoInfo")
+    }
+
+    /// The series the photo belongs to; a photo can be in several.
+    private var seriesNames: [String] {
+        library.series(containing: item.assetIdentifier).map(\.name)
     }
 
     /// For example "iPhone 17 Pro back triple camera 6.765mm f/1.78 · Zoom 2× · 48 mm".

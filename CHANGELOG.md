@@ -52,6 +52,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - The opacity slider, outline and hide buttons sit upright at the right edge of the camera image.
 - The outline button became the overlay style menu (photo, outlines, alignment guide).
+- A photo can belong to several series: the series list marks the ones it is in, the photo info lists
+  them, and deleting a series with its photos keeps photos that are also in another series.
 - The outer ring of the shutter is petrol, the app's accent colour.
 - Simulated camera with a drawn sample scene for the Simulator and UI tests.
 - Xcode project for the iPhone app (iOS 27, portrait and landscape) with unit and UI test targets.

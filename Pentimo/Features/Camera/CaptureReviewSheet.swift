@@ -91,8 +91,12 @@ struct CaptureReviewSheet: View {
 }
 
 /// Lists the series to add a photo to, plus a field to start a new one.
+///
+/// A photo can belong to several series; those it is already in are marked and cannot be chosen again.
 struct SeriesPicker: View {
     let library: SeriesLibrary
+    /// The photo to add, if it exists already, to mark the series it is in.
+    var assetIdentifier: String?
     let choose: (PhotoDestination) -> Void
     @State private var newName = ""
     @FocusState private var isNameFocused: Bool
@@ -114,12 +118,21 @@ struct SeriesPicker: View {
             if !library.series.isEmpty {
                 Section("Series") {
                     ForEach(library.series) { series in
+                        let isMember = containingSeries.contains { $0 === series }
                         Button {
                             choose(.series(series))
                         } label: {
-                            SeriesRow(series: series, library: library)
+                            HStack {
+                                SeriesRow(series: series, library: library)
+                                if isMember {
+                                    Image(systemName: "checkmark")
+                                        .foregroundStyle(.tint)
+                                        .accessibilityLabel("Already in this series")
+                                }
+                            }
                         }
                         .tint(.primary)
+                        .disabled(isMember)
                     }
                 }
             }
@@ -127,6 +140,10 @@ struct SeriesPicker: View {
         .navigationTitle("Add to Series")
         .navigationBarTitleDisplayMode(.inline)
         .onAppear { isNameFocused = library.series.isEmpty }
+    }
+
+    private var containingSeries: [Series] {
+        assetIdentifier.map { library.series(containing: $0) } ?? []
     }
 
     private func createSeries() {

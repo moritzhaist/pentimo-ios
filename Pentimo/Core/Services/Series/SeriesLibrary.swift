@@ -149,7 +149,7 @@ final class SeriesLibrary {
             .attitude
     }
 
-    /// The series a photo belongs to, if any.
+    /// The series a photo belongs to, if any. A photo can belong to several series.
     func series(containing assetIdentifier: String) -> [Series] {
         series.filter { ($0.photos ?? []).contains { $0.assetIdentifier == assetIdentifier } }
     }
@@ -215,10 +215,15 @@ final class SeriesLibrary {
 
     /// Deletes a series and its album.
     /// - Parameter deletingPhotos: Also deletes the photos from the photo library (iOS asks to confirm).
+    ///   Photos that also belong to another series are kept, so that series stays complete.
     func delete(_ series: Series, deletingPhotos: Bool) async throws(SeriesLibraryError) {
         do {
             if deletingPhotos {
-                try await photoLibrary.deleteAssets(series.photosByDate.map(\.assetIdentifier))
+                let elsewhere = Set(self.series.filter { $0 !== series }.flatMap { ($0.photos ?? []).map(\.assetIdentifier) })
+                let deletable = series.photosByDate.map(\.assetIdentifier).filter { !elsewhere.contains($0) }
+                if !deletable.isEmpty {
+                    try await photoLibrary.deleteAssets(deletable)
+                }
             }
             if let album = series.albumIdentifier {
                 try await photoLibrary.deleteAlbum(album)
