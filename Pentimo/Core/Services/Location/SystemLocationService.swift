@@ -3,7 +3,8 @@ import CoreLocation
 /// ``LocationService`` backed by Core Location.
 final class SystemLocationService: NSObject, LocationService, CLLocationManagerDelegate {
     private let manager = CLLocationManager()
-    private var authorizationContinuation: CheckedContinuation<LocationAuthorization, Never>?
+    /// Everyone waiting for the user's answer; two requests at once must both get it.
+    private var authorizationContinuations: [CheckedContinuation<LocationAuthorization, Never>] = []
 
     /// How long to wait for a location fix before giving up.
     private static let timeout: Duration = .seconds(6)
@@ -20,8 +21,10 @@ final class SystemLocationService: NSObject, LocationService, CLLocationManagerD
     func requestAuthorization() async -> LocationAuthorization {
         guard authorization == .notDetermined else { return authorization }
         return await withCheckedContinuation { continuation in
-            authorizationContinuation = continuation
-            manager.requestWhenInUseAuthorization()
+            authorizationContinuations.append(continuation)
+            if authorizationContinuations.count == 1 {
+                manager.requestWhenInUseAuthorization()
+            }
         }
     }
 
@@ -59,9 +62,12 @@ final class SystemLocationService: NSObject, LocationService, CLLocationManagerD
     nonisolated func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {
         let status = Self.map(manager.authorizationStatus)
         Task { @MainActor in
-            guard status != .notDetermined, let continuation = self.authorizationContinuation else { return }
-            self.authorizationContinuation = nil
-            continuation.resume(returning: status)
+            guard status != .notDetermined else { return }
+            let waiting = self.authorizationContinuations
+            self.authorizationContinuations = []
+            for continuation in waiting {
+                continuation.resume(returning: status)
+            }
         }
     }
 
