@@ -10,15 +10,24 @@ nonisolated struct RecentPhoto: Codable, Hashable, Identifiable, Sendable {
     let zoomFactor: Double?
     let latitude: Double?
     let longitude: Double?
+    /// How the iPhone was held (tilt, compass direction); `nil` for photos taken before this was stored.
+    let attitude: CaptureAttitude?
 
     var id: String { assetIdentifier }
 
-    init(assetIdentifier: String, capturedAt: Date, zoomFactor: Double?, location: GeoCoordinate?) {
+    init(
+        assetIdentifier: String,
+        capturedAt: Date,
+        zoomFactor: Double?,
+        location: GeoCoordinate?,
+        attitude: CaptureAttitude? = nil
+    ) {
         self.assetIdentifier = assetIdentifier
         self.capturedAt = capturedAt
         self.zoomFactor = zoomFactor
         latitude = location?.latitude
         longitude = location?.longitude
+        self.attitude = attitude
     }
 
     /// Where the photo was taken, if known.

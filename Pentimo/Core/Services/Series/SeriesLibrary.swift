@@ -79,6 +79,7 @@ final class SeriesLibrary {
         _ photo: CapturedPhoto,
         to destination: PhotoDestination,
         location: GeoCoordinate? = nil,
+        attitude: CaptureAttitude? = nil,
         capturedAt: Date = .now
     ) async throws(SeriesLibraryError) -> Series? {
         await requestPhotoAccessIfNeeded()
@@ -97,7 +98,8 @@ final class SeriesLibrary {
             assetIdentifier: assetIdentifier,
             capturedAt: capturedAt,
             zoomFactor: photo.zoomFactor,
-            location: location
+            location: location,
+            attitude: attitude
         )
         recentPhotos = Array(([recent] + recentPhotos).prefix(Self.recentPhotoLimit))
         return try await add(recent, to: destination)
@@ -124,7 +126,8 @@ final class SeriesLibrary {
             assetIdentifier: photo.assetIdentifier,
             capturedAt: photo.capturedAt,
             zoomFactor: photo.zoomFactor,
-            location: location
+            location: location,
+            attitude: photo.attitude
         )
         try await add(seriesPhoto, to: target)
         return target
@@ -133,6 +136,17 @@ final class SeriesLibrary {
     /// The photos taken with Pentimo that are still in the photo library, oldest first.
     func availableRecentPhotos() -> [RecentPhoto] {
         recentPhotos.filter { photoLibrary.assetExists($0.assetIdentifier) }.reversed()
+    }
+
+    /// How the iPhone was held when a photo was taken with Pentimo, if known.
+    func attitude(for assetIdentifier: String) -> CaptureAttitude? {
+        if let recent = recentPhotos.first(where: { $0.assetIdentifier == assetIdentifier }), let attitude = recent.attitude {
+            return attitude
+        }
+        return series.lazy
+            .flatMap { $0.photos ?? [] }
+            .first { $0.assetIdentifier == assetIdentifier && $0.attitude != nil }?
+            .attitude
     }
 
     /// The series a photo belongs to, if any.

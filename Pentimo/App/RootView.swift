@@ -17,6 +17,7 @@ struct RootView: View {
                     cameraService: dependencies.cameraService,
                     library: dependencies.seriesLibrary,
                     locationService: dependencies.locationService,
+                    motionService: dependencies.motionService,
                     defaults: dependencies.defaults
                 ))
                 .transition(.opacity)

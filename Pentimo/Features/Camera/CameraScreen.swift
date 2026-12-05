@@ -116,6 +116,8 @@ struct CameraScreen: View {
                     ThirdsGrid()
                         .transition(.opacity)
                 }
+                // A separate view, so the 30 motion updates per second redraw only the level.
+                LevelLayer(viewModel: viewModel, iconRotation: iconRotation)
                 FocusIndicatorView(indicator: viewModel.focusIndicator)
                 overlayStatus
             case let .unavailable(message, canOpenSettings):
@@ -199,6 +201,22 @@ private struct CameraUnavailableView: View {
                     .buttonStyle(.glassProminent)
             }
         }
+    }
+}
+
+/// The level in the middle of the camera image, when there is something to compare with.
+private struct LevelLayer: View {
+    let viewModel: CameraViewModel
+    let iconRotation: Angle
+
+    var body: some View {
+        ZStack {
+            if let deviation = viewModel.attitudeDeviation {
+                LevelIndicator(deviation: deviation, iconRotation: iconRotation)
+                    .transition(.opacity)
+            }
+        }
+        .animation(.easeInOut(duration: 0.2), value: viewModel.attitudeDeviation == nil)
     }
 }
 

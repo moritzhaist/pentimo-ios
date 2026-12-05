@@ -10,6 +10,7 @@ final class AppDependencies {
     let cameraService: any CameraService
     let photoLibraryService: any PhotoLibraryService
     let locationService: any LocationService
+    let motionService: any MotionService
     let modelContainer: ModelContainer
     let defaults: UserDefaults
     let seriesLibrary: SeriesLibrary
@@ -18,12 +19,14 @@ final class AppDependencies {
         cameraService: any CameraService,
         photoLibraryService: any PhotoLibraryService,
         locationService: any LocationService,
+        motionService: any MotionService,
         modelContainer: ModelContainer,
         defaults: UserDefaults
     ) {
         self.cameraService = cameraService
         self.photoLibraryService = photoLibraryService
         self.locationService = locationService
+        self.motionService = motionService
         self.modelContainer = modelContainer
         self.defaults = defaults
         self.seriesLibrary = SeriesLibrary(
@@ -44,13 +47,16 @@ final class AppDependencies {
     static func live() -> AppDependencies {
         #if targetEnvironment(simulator)
         let camera: any CameraService = SimulatedCameraService()
+        let motion: any MotionService = FixedMotionService()
         #else
         let camera: any CameraService = SystemCameraService()
+        let motion: any MotionService = SystemMotionService()
         #endif
         return AppDependencies(
             cameraService: camera,
             photoLibraryService: SystemPhotoLibraryService(),
             locationService: SystemLocationService(),
+            motionService: motion,
             modelContainer: PersistenceController.makeContainer(),
             defaults: .standard
         )
@@ -67,6 +73,7 @@ final class AppDependencies {
             cameraService: SimulatedCameraService(),
             photoLibraryService: InMemoryPhotoLibraryService(),
             locationService: FixedLocationService(),
+            motionService: FixedMotionService(),
             modelContainer: PersistenceController.makeContainer(inMemory: true),
             defaults: defaults
         )

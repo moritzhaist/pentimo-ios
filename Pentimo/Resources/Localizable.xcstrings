@@ -77,6 +77,9 @@
         }
       }
     },
+    "%lld°" : {
+      "shouldTranslate" : false
+    },
     "Add to Series" : {
       "localizations" : {
         "de" : {
@@ -103,6 +106,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nachher"
+          }
+        }
+      }
+    },
+    "Aligned" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ausgerichtet"
           }
         }
       }
@@ -417,6 +430,16 @@
         }
       }
     },
+    "Level" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wasserwaage"
+          }
+        }
+      }
+    },
     "Location (optional)" : {
       "localizations" : {
         "de" : {
@@ -693,6 +716,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fotos, die du mit Pentimo aufnimmst, erscheinen hier."
+          }
+        }
+      }
+    },
+    "Point %lld° higher" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld° höher zielen"
+          }
+        }
+      }
+    },
+    "Point %lld° lower" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld° tiefer zielen"
           }
         }
       }
@@ -1007,6 +1050,16 @@
         }
       }
     },
+    "Tilted %lld°" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld° geneigt"
+          }
+        }
+      }
+    },
     "To remember where a photo was taken, so you find the spot again." : {
       "localizations" : {
         "de" : {
@@ -1033,6 +1086,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Um Fotos aufzunehmen."
+          }
+        }
+      }
+    },
+    "Turn %lld° left" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld° nach links drehen"
+          }
+        }
+      }
+    },
+    "Turn %lld° right" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld° nach rechts drehen"
           }
         }
       }

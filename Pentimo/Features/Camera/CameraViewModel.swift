@@ -19,6 +19,7 @@ final class CameraViewModel {
     private let cameraService: any CameraService
     private let library: SeriesLibrary
     private let locationService: any LocationService
+    private let motionService: any MotionService
     private let defaults: UserDefaults
     /// A zoom to apply once the camera has started, for example from a series.
     private var pendingZoomFactor: Double?
@@ -45,6 +46,8 @@ final class CameraViewModel {
 
     /// The earlier photo shown over the camera image, if any.
     private(set) var reference: ReferencePhoto?
+    /// How the iPhone was held for the reference, if it was taken with Pentimo.
+    private(set) var referenceAttitude: CaptureAttitude?
     /// The outlines of the reference, computed when the edge style is first used.
     private(set) var referenceEdges: UIImage?
     /// Whether the outlines are being computed.
@@ -68,11 +71,13 @@ final class CameraViewModel {
         cameraService: any CameraService,
         library: SeriesLibrary,
         locationService: any LocationService,
+        motionService: any MotionService = FixedMotionService(),
         defaults: UserDefaults = .standard
     ) {
         self.cameraService = cameraService
         self.library = library
         self.locationService = locationService
+        self.motionService = motionService
         self.defaults = defaults
         isGridVisible = defaults.bool(forKey: Self.gridKey)
     }
@@ -95,6 +100,7 @@ final class CameraViewModel {
             status = .unavailable(message: CameraError.notAuthorized.message, canOpenSettings: true)
             return
         }
+        motionService.start()
         do {
             try await cameraService.start()
             zoomLevels = cameraService.zoomLevels
@@ -112,6 +118,7 @@ final class CameraViewModel {
     /// Stops the camera when the screen is hidden or the app goes to the background.
     func stop() {
         cameraService.stop()
+        motionService.stop()
     }
 
     // MARK: - Controls
@@ -169,6 +176,16 @@ final class CameraViewModel {
     /// - Parameter relativePoint: The tapped point in the preview, 0…1 in both axes.
     func showFocus(at relativePoint: CGPoint) {
         focusIndicator = FocusIndicator(point: relativePoint)
+    }
+
+    // MARK: - Level
+
+    /// How far the iPhone is from the reference's attitude, or from level without a reference attitude.
+    /// `nil` when the level is not shown: without motion data, or with neither grid nor reference attitude.
+    var attitudeDeviation: AttitudeDeviation? {
+        guard let current = motionService.attitude, current.tilt != nil else { return nil }
+        guard referenceAttitude != nil || isGridVisible else { return nil }
+        return AttitudeDeviation(current: current, target: referenceAttitude)
     }
 
     // MARK: - Reference overlay
@@ -230,6 +247,7 @@ final class CameraViewModel {
     func useReference(image: UIImage, assetIdentifier: String?) async {
         let image = await ImageProcessing.downscale(image)
         reference = ReferencePhoto(image: image, assetIdentifier: assetIdentifier)
+        referenceAttitude = assetIdentifier.flatMap { library.attitude(for: $0) }
         referenceEdges = nil
         isOverlayHidden = false
         if overlayStyle == .edges {
@@ -240,6 +258,7 @@ final class CameraViewModel {
     /// Removes the reference.
     func removeReference() {
         reference = nil
+        referenceAttitude = nil
         referenceEdges = nil
         overlayStyle = .photo
         isOverlayHidden = false
@@ -275,12 +294,20 @@ final class CameraViewModel {
         guard status == .running, !isCapturing, pendingPhoto == nil else { return }
         isCapturing = true
         defer { isCapturing = false }
+        // Read before the capture, which takes a moment: this is how the iPhone was held when the shutter was pressed.
+        let attitude = motionService.attitude
         do {
             let photo = try await cameraService.capturePhoto(flash: hasFlash ? flashMode : .off)
             // The location is looked up while the user decides where the photo goes.
             let location = Task { await currentLocation() }
             let preview = await ImageProcessing.decodeImage(photo.data, maxPixelSize: 1200)
-            pendingPhoto = PendingPhoto(photo: photo, preview: preview, capturedAt: .now, location: location)
+            pendingPhoto = PendingPhoto(
+                photo: photo,
+                preview: preview,
+                capturedAt: .now,
+                attitude: attitude,
+                location: location
+            )
         } catch {
             errorMessage = error.message
         }
@@ -297,6 +324,7 @@ final class CameraViewModel {
                 pending.photo,
                 to: destination,
                 location: await pending.location.value,
+                attitude: pending.attitude,
                 capturedAt: pending.capturedAt
             )
             pendingPhoto = nil
@@ -374,6 +402,8 @@ struct PendingPhoto: Identifiable {
     /// A downscaled image for the review sheet.
     let preview: UIImage?
     let capturedAt: Date
+    /// How the iPhone was held when the photo was taken.
+    let attitude: CaptureAttitude?
     /// Finds where the photo was taken; may take a few seconds.
     let location: Task<GeoCoordinate?, Never>
 }
