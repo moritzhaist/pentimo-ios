@@ -68,6 +68,11 @@ final class SeriesLibrary {
         capturedAt: Date = .now
     ) async throws(SeriesLibraryError) -> Series? {
         await requestPhotoAccessIfNeeded()
+        // A series can switch off locations; then the place is not stored anywhere.
+        var location = location
+        if case .series(let series) = destination, !series.recordsLocation {
+            location = nil
+        }
         let assetIdentifier: String
         do {
             assetIdentifier = try await photoLibrary.savePhoto(photo.data, location: location)
@@ -85,7 +90,10 @@ final class SeriesLibrary {
         case .newSeries(let name):
             target = try await createSeries(named: name)
         }
-        try await add(assetIdentifier: assetIdentifier, capturedAt: capturedAt, zoomFactor: photo.zoomFactor, to: target)
+        try await add(
+            SeriesPhoto(assetIdentifier: assetIdentifier, capturedAt: capturedAt, zoomFactor: photo.zoomFactor, location: location),
+            to: target
+        )
         return target
     }
 
@@ -160,6 +168,12 @@ final class SeriesLibrary {
         try save()
     }
 
+    /// Switches storing the location of new photos on or off for a series.
+    func setRecordsLocation(_ recordsLocation: Bool, for series: Series) throws(SeriesLibraryError) {
+        series.recordsLocation = recordsLocation
+        try save()
+    }
+
     /// A name for a new series that is not used yet, such as "Series 3".
     func suggestedName() -> String {
         let existing = Set(series.map(\.name))
@@ -172,21 +186,16 @@ final class SeriesLibrary {
 
     // MARK: - Helpers
 
-    private func add(
-        assetIdentifier: String,
-        capturedAt: Date,
-        zoomFactor: Double,
-        to series: Series
-    ) async throws(SeriesLibraryError) {
+    private func add(_ photo: SeriesPhoto, to series: Series) async throws(SeriesLibraryError) {
         if let album = series.albumIdentifier {
             do {
-                try await photoLibrary.addAssets([assetIdentifier], toAlbum: album)
+                try await photoLibrary.addAssets([photo.assetIdentifier], toAlbum: album)
             } catch {
                 throw SeriesLibraryError(error)
             }
         }
-        store.insert(SeriesPhoto(assetIdentifier: assetIdentifier, capturedAt: capturedAt, zoomFactor: zoomFactor), into: series)
-        series.zoomFactor = zoomFactor
+        store.insert(photo, into: series)
+        series.zoomFactor = photo.zoomFactor
         try save()
     }
 

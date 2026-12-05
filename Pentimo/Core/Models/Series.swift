@@ -13,6 +13,8 @@ final class Series {
     /// The zoom level (as shown in the UI, for example 0.5 or 2) of the last photo,
     /// restored when the next photo of the series is taken.
     var zoomFactor: Double?
+    /// Whether new photos of this series store where they were taken. Can be switched off per series.
+    var recordsLocation: Bool = true
     /// The photos in this series. Deleting a series removes only Pentimo's metadata,
     /// never the photos in the photo library.
     @Relationship(deleteRule: .cascade, inverse: \SeriesPhoto.series)
@@ -36,6 +38,11 @@ final class Series {
     /// The number of photos.
     var photoCount: Int {
         photos?.count ?? 0
+    }
+
+    /// The places of all photos that have one, oldest first.
+    var photoLocations: [GeoCoordinate] {
+        photosByDate.compactMap(\.location)
     }
 
     /// When the series was last added to, for sorting.

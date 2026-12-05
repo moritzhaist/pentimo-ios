@@ -99,4 +99,24 @@ struct SeriesLibraryTests {
             _ = try await library.save(photo, to: .libraryOnly)
         }
     }
+
+    @Test("The location is stored with the photo")
+    func storesLocation() async throws {
+        let place = GeoCoordinate(latitude: 47.5, longitude: 9.7)
+
+        let series = try #require(try await library.save(photo, to: .newSeries(name: "Lake"), location: place))
+
+        #expect(series.latestPhoto?.location == place)
+        #expect(series.photoLocations == [place])
+    }
+
+    @Test("A series with locations switched off stores none")
+    func locationSwitchedOff() async throws {
+        let series = try await library.createSeries(named: "Home")
+        try library.setRecordsLocation(false, for: series)
+
+        try await library.save(photo, to: .series(series), location: GeoCoordinate(latitude: 1, longitude: 2))
+
+        #expect(series.latestPhoto?.location == nil)
+    }
 }

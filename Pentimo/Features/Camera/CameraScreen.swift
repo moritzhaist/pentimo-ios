@@ -184,5 +184,9 @@ private struct FocusIndicatorView: View {
 
 #Preview {
     let dependencies = AppDependencies.uiTesting()
-    CameraScreen(viewModel: CameraViewModel(cameraService: dependencies.cameraService, library: dependencies.seriesLibrary))
+    CameraScreen(viewModel: CameraViewModel(
+        cameraService: dependencies.cameraService,
+        library: dependencies.seriesLibrary,
+        locationService: dependencies.locationService
+    ))
 }

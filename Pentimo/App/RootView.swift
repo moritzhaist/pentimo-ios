@@ -15,13 +15,15 @@ struct RootView: View {
             if hasCompletedOnboarding {
                 CameraScreen(viewModel: CameraViewModel(
                     cameraService: dependencies.cameraService,
-                    library: dependencies.seriesLibrary
+                    library: dependencies.seriesLibrary,
+                    locationService: dependencies.locationService
                 ))
                 .transition(.opacity)
             } else {
                 OnboardingScreen(viewModel: OnboardingViewModel(
                     cameraService: dependencies.cameraService,
                     photoLibraryService: dependencies.photoLibraryService,
+                    locationService: dependencies.locationService,
                     defaults: dependencies.defaults
                 ))
                 .transition(.opacity)

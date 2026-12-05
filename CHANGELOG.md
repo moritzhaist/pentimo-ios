@@ -26,6 +26,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   and a before/after comparison with a draggable divider.
 - *New Photo* from a series: its latest photo becomes the reference and the zoom of the
   last photo is restored; the active series is shown at the top of the camera.
+- Location: where a photo was taken is stored with it (and in the photo library), only while the app
+  is in use and only when a photo is taken. Can be switched off per series. The series detail shows
+  a map of all places with a button to open Apple Maps.
 - Onboarding on first launch (three pages: the idea, permissions with reasons, start); can be skipped.
 - Simulated camera with a drawn sample scene for the Simulator and UI tests.
 - Xcode project for the iPhone app (iOS 27, portrait and landscape) with unit and UI test targets.

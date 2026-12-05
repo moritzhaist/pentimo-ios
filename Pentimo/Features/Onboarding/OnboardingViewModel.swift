@@ -12,18 +12,27 @@ final class OnboardingViewModel {
 
     private let cameraService: any CameraService
     private let photoLibraryService: any PhotoLibraryService
+    private let locationService: any LocationService
     private let defaults: UserDefaults
 
     var page: Page = .principle
     private(set) var cameraAuthorization: CameraAuthorization
     private(set) var photoAuthorization: PhotoLibraryAuthorization
+    private(set) var locationAuthorization: LocationAuthorization
 
-    init(cameraService: any CameraService, photoLibraryService: any PhotoLibraryService, defaults: UserDefaults) {
+    init(
+        cameraService: any CameraService,
+        photoLibraryService: any PhotoLibraryService,
+        locationService: any LocationService,
+        defaults: UserDefaults
+    ) {
         self.cameraService = cameraService
         self.photoLibraryService = photoLibraryService
+        self.locationService = locationService
         self.defaults = defaults
         cameraAuthorization = cameraService.authorization
         photoAuthorization = photoLibraryService.authorization
+        locationAuthorization = locationService.authorization
     }
 
     /// Whether onboarding was finished or skipped before.
@@ -46,6 +55,10 @@ final class OnboardingViewModel {
 
     func requestPhotoAccess() async {
         photoAuthorization = await photoLibraryService.requestAuthorization()
+    }
+
+    func requestLocationAccess() async {
+        locationAuthorization = await locationService.requestAuthorization()
     }
 
     /// Marks onboarding as done; it is not shown again.

@@ -19,6 +19,13 @@ struct SeriesDetailScreen: View {
 
     var body: some View {
         ScrollView {
+            if !viewModel.series.photoLocations.isEmpty {
+                SeriesMapView(locations: viewModel.series.photoLocations)
+                    .frame(height: 180)
+                    .clipShape(.rect(cornerRadius: 12))
+                    .padding(.horizontal)
+                    .padding(.bottom, Theme.spacing)
+            }
             LazyVGrid(columns: columns, spacing: 2) {
                 ForEach(viewModel.photos) { photo in
                     Button {
@@ -51,6 +58,10 @@ struct SeriesDetailScreen: View {
                 Menu("More", systemImage: "ellipsis") {
                     Button("Compare", systemImage: "rectangle.split.2x1") { isComparing = true }
                         .disabled(!viewModel.canCompare)
+                    Toggle("Save Location", systemImage: "location", isOn: Binding(
+                        get: { viewModel.series.recordsLocation },
+                        set: { viewModel.setRecordsLocation($0) }
+                    ))
                     Button("Rename", systemImage: "pencil") { seriesToRename = viewModel.series }
                     Button("Delete Series", systemImage: "trash", role: .destructive) { seriesToDelete = viewModel.series }
                 }

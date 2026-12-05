@@ -9,6 +9,7 @@ import SwiftData
 final class AppDependencies {
     let cameraService: any CameraService
     let photoLibraryService: any PhotoLibraryService
+    let locationService: any LocationService
     let modelContainer: ModelContainer
     let defaults: UserDefaults
     let seriesLibrary: SeriesLibrary
@@ -16,11 +17,13 @@ final class AppDependencies {
     init(
         cameraService: any CameraService,
         photoLibraryService: any PhotoLibraryService,
+        locationService: any LocationService,
         modelContainer: ModelContainer,
         defaults: UserDefaults
     ) {
         self.cameraService = cameraService
         self.photoLibraryService = photoLibraryService
+        self.locationService = locationService
         self.modelContainer = modelContainer
         self.defaults = defaults
         self.seriesLibrary = SeriesLibrary(
@@ -47,6 +50,7 @@ final class AppDependencies {
         return AppDependencies(
             cameraService: camera,
             photoLibraryService: SystemPhotoLibraryService(),
+            locationService: SystemLocationService(),
             modelContainer: PersistenceController.makeContainer(),
             defaults: .standard
         )
@@ -62,6 +66,7 @@ final class AppDependencies {
         return AppDependencies(
             cameraService: SimulatedCameraService(),
             photoLibraryService: InMemoryPhotoLibraryService(),
+            locationService: FixedLocationService(),
             modelContainer: PersistenceController.makeContainer(inMemory: true),
             defaults: defaults
         )

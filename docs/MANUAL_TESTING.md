@@ -43,3 +43,12 @@ Each photo taken changes the scene's "season", so overlays show visible differen
   reference and the zoom of that photo is set again.
 - In the Photos app, the album "Garden" contains the series photos.
 - Swipe left on a series › *Delete*: choose to keep or delete the photos.
+
+## Location
+
+- On the first photo, iOS asks for location access ("While Using the App").
+  In the Simulator choose a location under Features › Location (for example *Apple*).
+- Add a few photos to a series: the series detail shows a map with a marker per photo.
+  The map button opens Apple Maps at the latest place.
+- ••• › *Save Location* switches locations off for this series; new photos then have no place.
+- Weather data is not part of this version: WeatherKit requires a paid Apple Developer account.

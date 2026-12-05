@@ -18,6 +18,7 @@ final class CameraViewModel {
 
     private let cameraService: any CameraService
     private let library: SeriesLibrary
+    private let locationService: any LocationService
     /// A zoom to apply once the camera has started, for example from a series.
     private var pendingZoomFactor: Double?
 
@@ -51,9 +52,10 @@ final class CameraViewModel {
     /// The series the user is currently photographing for, if any.
     private(set) var activeSeries: Series?
 
-    init(cameraService: any CameraService, library: SeriesLibrary) {
+    init(cameraService: any CameraService, library: SeriesLibrary, locationService: any LocationService) {
         self.cameraService = cameraService
         self.library = library
+        self.locationService = locationService
     }
 
     /// The series library, for the series screens.
@@ -217,8 +219,10 @@ final class CameraViewModel {
         defer { isCapturing = false }
         do {
             let photo = try await cameraService.capturePhoto(flash: hasFlash ? flashMode : .off)
+            // The location is looked up while the user decides where the photo goes.
+            let location = Task { await currentLocation() }
             let preview = await ImageProcessing.decodeImage(photo.data, maxPixelSize: 1200)
-            pendingPhoto = PendingPhoto(photo: photo, preview: preview, capturedAt: .now)
+            pendingPhoto = PendingPhoto(photo: photo, preview: preview, capturedAt: .now, location: location)
         } catch {
             errorMessage = error.message
         }
@@ -228,7 +232,12 @@ final class CameraViewModel {
     func savePendingPhoto(to destination: PhotoDestination) async {
         guard let pending = pendingPhoto else { return }
         do {
-            let series = try await library.save(pending.photo, to: destination, capturedAt: pending.capturedAt)
+            let series = try await library.save(
+                pending.photo,
+                to: destination,
+                location: await pending.location.value,
+                capturedAt: pending.capturedAt
+            )
             pendingPhoto = nil
             lastPhotoThumbnail = pending.preview?.preparingThumbnail(of: Self.thumbnailPixelSize)
             if let series {
@@ -241,7 +250,16 @@ final class CameraViewModel {
 
     /// Throws the pending photo away without saving it.
     func discardPendingPhoto() {
+        pendingPhoto?.location.cancel()
         pendingPhoto = nil
+    }
+
+    /// Asks for location access on first use, then reads the location.
+    private func currentLocation() async -> GeoCoordinate? {
+        if locationService.authorization == .notDetermined {
+            _ = await locationService.requestAuthorization()
+        }
+        return await locationService.currentLocation()
     }
 
     // MARK: - Series
@@ -293,6 +311,8 @@ struct PendingPhoto: Identifiable {
     /// A downscaled image for the review sheet.
     let preview: UIImage?
     let capturedAt: Date
+    /// Finds where the photo was taken; may take a few seconds.
+    let location: Task<GeoCoordinate?, Never>
 }
 
 /// A focus square to show at a point; the id makes each tap animate anew.

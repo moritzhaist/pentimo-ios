@@ -331,6 +331,26 @@
         }
       }
     },
+    "Location (optional)" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Standort (optional)"
+          }
+        }
+      }
+    },
+    "Map of %lld photo locations" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Karte mit %lld Aufnahmeorten"
+          }
+        }
+      }
+    },
     "More" : {
       "localizations" : {
         "de" : {
@@ -441,6 +461,16 @@
         }
       }
     },
+    "Open in Maps" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In Karten öffnen"
+          }
+        }
+      }
+    },
     "Open Settings" : {
       "localizations" : {
         "de" : {
@@ -507,6 +537,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Berechtigungen"
+          }
+        }
+      }
+    },
+    "Photo %lld" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Foto %lld"
           }
         }
       }
@@ -607,6 +647,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dasselbe Motiv, immer wieder"
+          }
+        }
+      }
+    },
+    "Save Location" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Standort speichern"
           }
         }
       }
@@ -797,6 +847,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Das gerade aufgenommene Foto"
+          }
+        }
+      }
+    },
+    "To remember where a photo was taken, so you find the spot again." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Um zu merken, wo ein Foto entstanden ist, damit du den Ort wiederfindest."
           }
         }
       }

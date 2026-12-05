@@ -117,11 +117,27 @@ private struct PermissionsPage: View {
                     request: { Task { await viewModel.requestPhotoAccess() } },
                     openSettings: openSettings
                 )
+                PermissionRow(
+                    symbol: "location.fill",
+                    title: "Location (optional)",
+                    detail: "To remember where a photo was taken, so you find the spot again.",
+                    state: state(for: viewModel.locationAuthorization),
+                    request: { Task { await viewModel.requestLocationAccess() } },
+                    openSettings: openSettings
+                )
             }
         }
     }
 
     private func state(for authorization: CameraAuthorization) -> PermissionRow.State {
+        switch authorization {
+        case .notDetermined: .undecided
+        case .authorized: .allowed
+        case .denied: .denied
+        }
+    }
+
+    private func state(for authorization: LocationAuthorization) -> PermissionRow.State {
         switch authorization {
         case .notDetermined: .undecided
         case .authorized: .allowed

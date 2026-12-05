@@ -34,6 +34,15 @@ final class SeriesDetailViewModel {
         }
     }
 
+    /// Switches storing the location of new photos of this series on or off.
+    func setRecordsLocation(_ recordsLocation: Bool) {
+        do {
+            try library.setRecordsLocation(recordsLocation, for: series)
+        } catch {
+            errorMessage = error.message
+        }
+    }
+
     func rename(to name: String) async {
         do {
             try await library.rename(series, to: name)

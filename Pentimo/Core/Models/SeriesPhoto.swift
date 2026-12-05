@@ -12,12 +12,23 @@ final class SeriesPhoto {
     var capturedAt: Date = Date.now
     /// The zoom level the photo was taken with, as shown in the UI.
     var zoomFactor: Double?
+    /// Where the photo was taken, if location access was allowed.
+    var latitude: Double?
+    var longitude: Double?
     /// The series this photo belongs to.
     var series: Series?
 
-    init(assetIdentifier: String, capturedAt: Date, zoomFactor: Double? = nil) {
+    init(assetIdentifier: String, capturedAt: Date, zoomFactor: Double? = nil, location: GeoCoordinate? = nil) {
         self.assetIdentifier = assetIdentifier
         self.capturedAt = capturedAt
         self.zoomFactor = zoomFactor
+        self.latitude = location?.latitude
+        self.longitude = location?.longitude
+    }
+
+    /// Where the photo was taken, if known.
+    var location: GeoCoordinate? {
+        guard let latitude, let longitude else { return nil }
+        return GeoCoordinate(latitude: latitude, longitude: longitude)
     }
 }

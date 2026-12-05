@@ -6,9 +6,10 @@ import Testing
 struct CameraViewModelTests {
     private let camera = CameraServiceStub(authorization: .authorized)
     private let library = TestSeriesLibrary()
+    private let location = FixedLocationService()
 
     private func makeViewModel() -> CameraViewModel {
-        CameraViewModel(cameraService: camera, library: library.library)
+        CameraViewModel(cameraService: camera, library: library.library, locationService: location)
     }
 
     @Test("Starting with permission runs the camera and reads its zoom levels")
@@ -86,9 +87,10 @@ struct CameraViewModelTests {
 struct CameraViewModelCaptureTests {
     private let camera = CameraServiceStub(authorization: .authorized)
     private let library = TestSeriesLibrary()
+    private let location = FixedLocationService()
 
     private func makeStartedViewModel() async -> CameraViewModel {
-        let viewModel = CameraViewModel(cameraService: camera, library: library.library)
+        let viewModel = CameraViewModel(cameraService: camera, library: library.library, locationService: location)
         await viewModel.start()
         return viewModel
     }
@@ -125,6 +127,28 @@ struct CameraViewModelCaptureTests {
 
         #expect(viewModel.activeSeries?.name == "Garden")
         #expect(viewModel.activeSeries?.photoCount == 1)
+    }
+
+    @Test("The photo is saved with the current location")
+    func savesLocation() async {
+        let viewModel = await makeStartedViewModel()
+        await viewModel.capture()
+
+        await viewModel.savePendingPhoto(to: .newSeries(name: "Walk"))
+
+        #expect(viewModel.activeSeries?.latestPhoto?.location == location.coordinate)
+    }
+
+    @Test("Without location access the photo is saved without a place")
+    func savesWithoutLocation() async {
+        location.authorization = .denied
+        let viewModel = await makeStartedViewModel()
+        await viewModel.capture()
+
+        await viewModel.savePendingPhoto(to: .newSeries(name: "Walk"))
+
+        #expect(viewModel.activeSeries?.photoCount == 1)
+        #expect(viewModel.activeSeries?.latestPhoto?.location == nil)
     }
 
     @Test("Discarding does not save anything")

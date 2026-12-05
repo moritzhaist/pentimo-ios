@@ -9,7 +9,7 @@ struct OnboardingViewModelTests {
     private let defaults = UserDefaults(suiteName: "OnboardingViewModelTests-\(UUID().uuidString)")!
 
     private func makeViewModel() -> OnboardingViewModel {
-        OnboardingViewModel(cameraService: camera, photoLibraryService: photos, defaults: defaults)
+        OnboardingViewModel(cameraService: camera, photoLibraryService: photos, locationService: FixedLocationService(), defaults: defaults)
     }
 
     @Test("Continue walks through the pages and completes on the last one")
