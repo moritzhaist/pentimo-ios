@@ -34,6 +34,7 @@ final class AppDependencies {
             photoLibrary: photoLibraryService,
             defaults: defaults
         )
+        seriesLibrary.startWatchingPhotoLibrary()
     }
 
     /// Dependencies for the current launch: in-memory doubles for UI tests,

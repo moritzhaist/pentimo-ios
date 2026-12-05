@@ -80,12 +80,18 @@ struct CameraScreen: View {
         }
         .onChange(of: scenePhase) { _, phase in
             switch phase {
-            case .active: Task { await viewModel.start() }
+            case .active:
+                // Photos may have been deleted in the Photos app meanwhile.
+                viewModel.seriesLibrary.startWatchingPhotoLibrary()
+                Task { await viewModel.start() }
             case .background: viewModel.stop()
             default: break
             }
         }
         .errorAlert(message: $viewModel.errorMessage)
+        .removedPhotosNotice(library: viewModel.seriesLibrary)
+        // Photos deleted in the Photos app leave the recent photos; the thumbnail moves to the next one.
+        .task(id: viewModel.seriesLibrary.recentPhotos.first?.id) { await viewModel.refreshLastPhotoThumbnail() }
     }
 
     private func seriesDidClose() {

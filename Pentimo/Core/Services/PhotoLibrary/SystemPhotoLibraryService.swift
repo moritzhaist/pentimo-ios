@@ -5,6 +5,7 @@ import UIKit
 /// ``PhotoLibraryService`` backed by PhotoKit.
 final class SystemPhotoLibraryService: PhotoLibraryService {
     private let library = PHPhotoLibrary.shared()
+    private var changeObserver: LibraryChangeObserver?
 
     var authorization: PhotoLibraryAuthorization {
         Self.map(PHPhotoLibrary.authorizationStatus(for: .readWrite))
@@ -74,6 +75,24 @@ final class SystemPhotoLibraryService: PhotoLibraryService {
 
     func assetExists(_ assetIdentifier: String) -> Bool {
         PHAsset.fetchAssets(withLocalIdentifiers: [assetIdentifier], options: nil).firstObject != nil
+    }
+
+    func existingAssets(among assetIdentifiers: [String]) -> Set<String> {
+        guard !assetIdentifiers.isEmpty else { return [] }
+        var existing = Set<String>()
+        PHAsset.fetchAssets(withLocalIdentifiers: assetIdentifiers, options: nil).enumerateObjects { asset, _, _ in
+            existing.insert(asset.localIdentifier)
+        }
+        return existing
+    }
+
+    func observeChanges(_ handler: @escaping @MainActor () -> Void) {
+        if let changeObserver {
+            library.unregisterChangeObserver(changeObserver)
+        }
+        let observer = LibraryChangeObserver(handler: handler)
+        library.register(observer)
+        changeObserver = observer
     }
 
     func image(for assetIdentifier: String, targetSize: CGSize) async -> UIImage? {
@@ -187,4 +206,19 @@ final class SystemPhotoLibraryService: PhotoLibraryService {
 /// and finishes before `performChanges` returns.
 nonisolated final class IdentifierBox: @unchecked Sendable {
     var value: String?
+}
+
+/// Receives PhotoKit's change notifications, which arrive on a background queue, and forwards them
+/// to the main actor.
+nonisolated private final class LibraryChangeObserver: NSObject, PHPhotoLibraryChangeObserver, Sendable {
+    private let handler: @MainActor () -> Void
+
+    init(handler: @escaping @MainActor () -> Void) {
+        self.handler = handler
+    }
+
+    func photoLibraryDidChange(_ changeInstance: PHChange) {
+        let handler = handler
+        Task { @MainActor in handler() }
+    }
 }

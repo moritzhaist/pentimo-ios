@@ -81,3 +81,50 @@ struct CameraViewModelOverlayTests {
         #expect(viewModel.overlayStyle == .photo)
     }
 }
+
+@Suite("CameraViewModel deleted last photo")
+struct CameraViewModelDeletedPhotoTests {
+    private let camera = CameraServiceStub(authorization: .authorized)
+    private let library = TestSeriesLibrary()
+
+    private func photoData(_ color: UIColor) throws -> Data {
+        try #require(UIGraphicsImageRenderer(size: CGSize(width: 30, height: 40)).image { context in
+            color.setFill()
+            context.fill(CGRect(x: 0, y: 0, width: 30, height: 40))
+        }.pngData())
+    }
+
+    @Test("When the last photo is deleted in the Photos app, the next newest takes its place")
+    func fallsBackToNewestExisting() async throws {
+        let viewModel = CameraViewModel(
+            cameraService: camera,
+            library: library.library,
+            locationService: FixedLocationService(),
+            defaults: library.defaults
+        )
+        await viewModel.start()
+        camera.photoData = try photoData(.red)
+        await viewModel.capture()
+        await viewModel.savePendingPhoto(to: .libraryOnly)
+        let older = try #require(library.library.lastPhotoIdentifier)
+        camera.photoData = try photoData(.blue)
+        await viewModel.capture()
+        await viewModel.savePendingPhoto(to: .libraryOnly)
+        let newer = try #require(library.library.lastPhotoIdentifier)
+
+        library.photos.deleteInPhotosApp([newer])
+        await viewModel.refreshLastPhotoThumbnail()
+
+        #expect(library.library.lastPhotoIdentifier == older)
+        #expect(viewModel.lastPhotoThumbnail != nil)
+        await viewModel.useLastPhotoAsReference()
+        #expect(viewModel.reference?.assetIdentifier == older)
+        #expect(viewModel.errorMessage == nil)
+
+        library.photos.deleteInPhotosApp([older])
+        await viewModel.refreshLastPhotoThumbnail()
+
+        #expect(!viewModel.canUseLastPhoto)
+        #expect(viewModel.lastPhotoThumbnail == nil)
+    }
+}

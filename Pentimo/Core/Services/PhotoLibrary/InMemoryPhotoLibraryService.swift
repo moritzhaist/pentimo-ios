@@ -60,6 +60,27 @@ final class InMemoryPhotoLibraryService: PhotoLibraryService {
         photos[assetIdentifier] != nil
     }
 
+    func existingAssets(among assetIdentifiers: [String]) -> Set<String> {
+        Set(assetIdentifiers.filter { photos[$0] != nil })
+    }
+
+    private var changeHandler: (@MainActor () -> Void)?
+
+    func observeChanges(_ handler: @escaping @MainActor () -> Void) {
+        changeHandler = handler
+    }
+
+    /// Deletes photos as if in the Photos app: without asking, and with a change notification.
+    func deleteInPhotosApp(_ assetIdentifiers: [String]) {
+        for identifier in assetIdentifiers {
+            photos[identifier] = nil
+            for (album, entry) in albums {
+                albums[album] = (entry.name, entry.assets.filter { $0 != identifier })
+            }
+        }
+        changeHandler?()
+    }
+
     func image(for assetIdentifier: String, targetSize: CGSize) async -> UIImage? {
         photos[assetIdentifier].flatMap(UIImage.init(data:))
     }

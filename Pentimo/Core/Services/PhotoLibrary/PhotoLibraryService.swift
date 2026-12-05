@@ -83,6 +83,13 @@ protocol PhotoLibraryService: AnyObject {
     /// Whether a photo still exists in the library (it may have been deleted in the Photos app).
     func assetExists(_ assetIdentifier: String) -> Bool
 
+    /// Which of the given photos still exist in the library, looked up in one go.
+    func existingAssets(among assetIdentifiers: [String]) -> Set<String>
+
+    /// Calls `handler` on the main actor whenever the photo library changes, for example when photos
+    /// are deleted in the Photos app. Replaces an earlier handler.
+    func observeChanges(_ handler: @escaping @MainActor () -> Void)
+
     /// Loads a photo, scaled to fit `targetSize` (in pixels).
     /// - Returns: `nil` if the photo no longer exists or cannot be loaded.
     func image(for assetIdentifier: String, targetSize: CGSize) async -> UIImage?

@@ -85,6 +85,14 @@ Best tried on the iPhone: the Simulator has no motion sensors and a fixed sample
   another one. The button then says *In 2 Series*, and the info button lists both.
 - Delete one of the two series together with its photos: the shared photo stays in the photo
   library and in the other series.
+- Photos deleted in the Photos app (needs full photo access): put three photos into a series, delete
+  one of them in the Photos app (also the newest one) and switch back to Pentimo. A capsule at the
+  bottom says "1 photo deleted in the Photos app was removed from your series." and disappears after
+  a few seconds. The series shows no empty tile, its cover and the reference for *New Photo* are the
+  newest remaining photo. Delete all photos of a series: the series stays, empty.
+- The thumbnail next to the shutter then shows the newest Pentimo photo that still exists (or none).
+  Reference › *Use Last Photo* takes that photo; with no Pentimo photo left the menu no longer offers it.
+- With limited photo access (only selected photos) nothing is removed.
 
 ## Location
 

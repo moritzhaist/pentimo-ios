@@ -13,6 +13,8 @@ final class SeriesDetailViewModel {
     init(series: Series, library: SeriesLibrary) {
         self.series = series
         self.library = library
+        // Photos deleted in the Photos app are removed before the grid shows gaps.
+        library.startWatchingPhotoLibrary()
     }
 
     /// The photos from oldest to newest.

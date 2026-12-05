@@ -77,6 +77,46 @@
         }
       }
     },
+    "%lld photos deleted in the Photos app were removed from your series." : {
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld in der Fotos-App gelöschtes Foto wurde aus deinen Serien entfernt."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld in der Fotos-App gelöschte Fotos wurden aus deinen Serien entfernt."
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld photo deleted in the Photos app was removed from your series."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld photos deleted in the Photos app were removed from your series."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "%lld°" : {
       "shouldTranslate" : false
     },

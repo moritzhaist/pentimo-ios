@@ -48,6 +48,7 @@ struct SeriesListScreen: View {
             }
             .errorAlert(message: $viewModel.errorMessage)
         }
+        .removedPhotosNotice(library: viewModel.library)
     }
 
     private var list: some View {

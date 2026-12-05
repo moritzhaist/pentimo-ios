@@ -203,4 +203,41 @@ struct SeriesLibraryTests {
         #expect(test.photos.photos[onlyInGarden.assetIdentifier] == nil)
         #expect(library.series.map(\.name) == ["Walk"])
     }
+
+    @Test("Photos deleted in the Photos app disappear from every series; an emptied series stays")
+    func removesDeletedPhotos() async throws {
+        let garden = try #require(try await library.save(photo, to: .newSeries(name: "Garden")))
+        let first = try #require(library.recentPhotos.first)
+        try await library.add(first, to: .newSeries(name: "Walk"))
+        try await library.save(photo, to: .series(garden))
+        let second = try #require(library.recentPhotos.first)
+        library.startWatchingPhotoLibrary()
+
+        test.photos.deleteInPhotosApp([second.assetIdentifier])
+
+        #expect(garden.photoCount == 1)
+        #expect(garden.latestPhoto?.assetIdentifier == first.assetIdentifier)
+        #expect(library.removedPhotoCount == 1)
+        #expect(!library.recentPhotos.contains { $0.assetIdentifier == second.assetIdentifier })
+
+        test.photos.deleteInPhotosApp([first.assetIdentifier])
+
+        #expect(library.series.count == 2)
+        #expect(library.series.allSatisfy { $0.photoCount == 0 })
+        #expect(library.removedPhotoCount == 2)
+        library.acknowledgeRemovedPhotos()
+        #expect(library.removedPhotoCount == 0)
+    }
+
+    @Test("With limited photo access nothing is removed, as unselected photos only look deleted")
+    func limitedAccessKeepsPhotos() async throws {
+        let garden = try #require(try await library.save(photo, to: .newSeries(name: "Garden")))
+        test.photos.authorization = .limited
+        let identifier = try #require(garden.latestPhoto?.assetIdentifier)
+
+        test.photos.deleteInPhotosApp([identifier])
+
+        #expect(library.removeDeletedPhotos() == 0)
+        #expect(garden.photoCount == 1)
+    }
 }

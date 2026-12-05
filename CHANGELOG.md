@@ -47,6 +47,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   outlines, so changed colours and seasons matter little). A capsule at the top says what to do
   ("Further left", "Closer" …) with a match in percent, and turns green with a tap when lined up.
   Can be switched off in the overlay style menu.
+- Photos deleted in the Photos app are removed from all series and from the recent photos (on launch,
+  when the app becomes active, when a series opens and while the library changes), with a short notice
+  once. A series that becomes empty stays. Only with full photo access; with limited access nothing is removed.
 
 ### Changed
 
@@ -54,6 +57,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The outline button became the overlay style menu (photo, outlines, alignment guide).
 - A photo can belong to several series: the series list marks the ones it is in, the photo info lists
   them, and deleting a series with its photos keeps photos that are also in another series.
+- The thumbnail next to the shutter and *Use Last Photo* use the newest Pentimo photo that still
+  exists, instead of showing an empty thumbnail or "The photo is no longer in your photo library".
 - The outer ring of the shutter is petrol, the app's accent colour.
 - Simulated camera with a drawn sample scene for the Simulator and UI tests.
 - Xcode project for the iPhone app (iOS 27, portrait and landscape) with unit and UI test targets.

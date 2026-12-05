@@ -46,6 +46,8 @@ final class CameraViewModel {
     private(set) var isSavingPendingPhoto = false
     /// A small image of the last photo taken with Pentimo, shown next to the shutter.
     private(set) var lastPhotoThumbnail: UIImage?
+    /// The photo ``lastPhotoThumbnail`` shows, to notice when it was deleted.
+    @ObservationIgnored private var thumbnailIdentifier: String?
     /// Where the user tapped to focus (relative 0…1), shown as a square for a moment.
     private(set) var focusIndicator: FocusIndicator?
     /// An error to show as an alert.
@@ -128,7 +130,7 @@ final class CameraViewModel {
         } catch {
             status = .unavailable(message: error.message, canOpenSettings: false)
         }
-        await loadLastPhotoThumbnail()
+        await refreshLastPhotoThumbnail()
     }
 
     /// Stops the camera when the screen is hidden or the app goes to the background.
@@ -352,6 +354,7 @@ final class CameraViewModel {
             )
             pendingPhoto = nil
             lastPhotoThumbnail = pending.preview?.preparingThumbnail(of: Self.thumbnailPixelSize)
+            thumbnailIdentifier = library.lastPhotoIdentifier
             if let series {
                 activeSeries = series
             }
@@ -409,14 +412,29 @@ final class CameraViewModel {
         setZoomFactor(factor)
     }
 
-    private func loadLastPhotoThumbnail() async {
-        guard lastPhotoThumbnail == nil, let identifier = library.lastPhotoIdentifier else { return }
-        lastPhotoThumbnail = await library.image(for: identifier, targetSize: Self.thumbnailPixelSize)
-    }
-
-    private static let thumbnailPixelSize = CGSize(width: 160, height: 160)
+    fileprivate static let thumbnailPixelSize = CGSize(width: 160, height: 160)
     static let gridKey = "showsGrid"
     static let alignmentGuideKey = "showsAlignmentGuide"
+}
+
+// MARK: - Last photo
+
+extension CameraViewModel {
+    /// Shows the newest photo taken with Pentimo that still exists next to the shutter, or nothing.
+    /// Called on start and whenever the recent photos change, for example after a deletion in the Photos app.
+    func refreshLastPhotoThumbnail() async {
+        let identifier = library.lastPhotoIdentifier
+        guard identifier != thumbnailIdentifier || lastPhotoThumbnail == nil else { return }
+        thumbnailIdentifier = identifier
+        guard let identifier else {
+            lastPhotoThumbnail = nil
+            return
+        }
+        let image = await library.image(for: identifier, targetSize: Self.thumbnailPixelSize)
+        // Another refresh may have started meanwhile.
+        guard thumbnailIdentifier == identifier else { return }
+        lastPhotoThumbnail = image
+    }
 }
 
 /// A photo that was taken but not saved yet.

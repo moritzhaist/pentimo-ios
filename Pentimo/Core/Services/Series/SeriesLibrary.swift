@@ -52,9 +52,13 @@ final class SeriesLibrary {
         didSet { defaults.set(try? JSONEncoder().encode(recentPhotos), forKey: Self.recentPhotosKey) }
     }
 
-    /// The asset identifier of the last photo taken with Pentimo.
+    /// How many photos were removed from series because they were deleted in the Photos app,
+    /// for a one-time notice; cleared with ``acknowledgeRemovedPhotos()``.
+    private(set) var removedPhotoCount = 0
+
+    /// The asset identifier of the newest photo taken with Pentimo that is still in the photo library.
     var lastPhotoIdentifier: String? {
-        recentPhotos.first?.assetIdentifier
+        recentPhotos.first { photoLibrary.assetExists($0.assetIdentifier) }?.assetIdentifier
     }
 
     init(store: any SeriesStore, photoLibrary: any PhotoLibraryService, defaults: UserDefaults) {
@@ -68,6 +72,64 @@ final class SeriesLibrary {
     /// Reads the series from the store again.
     func reload() {
         series = store.allSeries()
+    }
+
+    // MARK: - Photos deleted in the Photos app
+
+    /// Removes photos from all series (and from the recent photos) that were deleted in the Photos app,
+    /// and from then on watches for further deletions. Call it on launch, when the app becomes active
+    /// and when a series is opened; it does nothing until full photo access is granted.
+    func startWatchingPhotoLibrary() {
+        guard photoLibrary.authorization == .authorized else { return }
+        if !isWatchingPhotoLibrary {
+            isWatchingPhotoLibrary = true
+            photoLibrary.observeChanges { [weak self] in
+                self?.removeDeletedPhotos()
+            }
+        }
+        removeDeletedPhotos()
+    }
+
+    @ObservationIgnored private var isWatchingPhotoLibrary = false
+
+    /// Removes the entries of photos that no longer exist in the photo library. A series that becomes
+    /// empty is kept, and the next photo of a series becomes its newest (and thus the reference).
+    ///
+    /// Runs only with full photo access: with limited access, photos outside the selection cannot be
+    /// seen and would wrongly look deleted.
+    /// - Returns: How many photos were removed from series.
+    @discardableResult
+    func removeDeletedPhotos() -> Int {
+        guard photoLibrary.authorization == .authorized else { return 0 }
+        let seriesPhotos = series.flatMap { $0.photos ?? [] }
+        let identifiers = Set(seriesPhotos.map(\.assetIdentifier)).union(recentPhotos.map(\.assetIdentifier))
+        guard !identifiers.isEmpty else { return 0 }
+        let existing = photoLibrary.existingAssets(among: Array(identifiers))
+
+        let missingRecent = recentPhotos.filter { !existing.contains($0.assetIdentifier) }
+        if !missingRecent.isEmpty {
+            recentPhotos.removeAll { !existing.contains($0.assetIdentifier) }
+        }
+        let missing = seriesPhotos.filter { !existing.contains($0.assetIdentifier) }
+        guard !missing.isEmpty else { return 0 }
+        for photo in missing {
+            store.delete(photo)
+        }
+        do {
+            try save()
+        } catch {
+            // Not saved now; the next check tries again.
+            return 0
+        }
+        // A photo in two series counts once.
+        let removed = Set(missing.map(\.assetIdentifier)).count
+        removedPhotoCount += removed
+        return removed
+    }
+
+    /// The notice about removed photos was shown.
+    func acknowledgeRemovedPhotos() {
+        removedPhotoCount = 0
     }
 
     // MARK: - Photos
@@ -278,6 +340,7 @@ final class SeriesLibrary {
     private func requestPhotoAccessIfNeeded() async {
         if photoLibrary.authorization == .notDetermined {
             _ = await photoLibrary.requestAuthorization()
+            startWatchingPhotoLibrary()
         }
     }
 

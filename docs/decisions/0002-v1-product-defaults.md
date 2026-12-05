@@ -14,7 +14,7 @@ that can be changed later without large rework.
 | --- | --- |
 | Aspect ratio | 4:3 only, like the system Camera app. Other references are shown in full with a hint. Confirmed; a format per series (chosen when the series starts) may come later. |
 | Reference movable/scalable? | No. The reference stays fixed; the user moves the iPhone. The level and the alignment guide help with that. (Default kept; no answer from Moritz.) |
-| Photo deleted in the Photos app | The series keeps a gap with a "no longer in library" placeholder; nothing is removed silently. |
+| Photo deleted in the Photos app | It is removed from every series and from the recent photos automatically (with its stored attitude), with a short one-time notice. An emptied series stays. Covers and references fall back to the newest remaining photo. The "no longer in library" placeholder only remains as fallback (for example limited photo access). |
 | One photo in several series? | Yes (changed by Moritz). The series list marks the series a photo is in; deleting a series with its photos keeps photos that are also in another series. |
 | Name in the UI | "Serie" / "Series". Confirmed. |
 | iPad | iPhone app only (runs in compatibility mode on iPad). |
