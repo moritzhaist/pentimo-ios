@@ -29,6 +29,8 @@ private struct PhotoPage<Item: PhotoItem>: View {
     let library: SeriesLibrary
     let showsInfo: Bool
     @State private var image: UIImage?
+    /// Set when the photo could not be loaded, for example because it was deleted in the Photos app.
+    @State private var isMissing = false
     @Environment(\.displayScale) private var displayScale
 
     var body: some View {
@@ -39,6 +41,12 @@ private struct PhotoPage<Item: PhotoItem>: View {
                         .resizable()
                         .scaledToFit()
                         .accessibilityLabel(Text("Photo from \(item.capturedAt, format: .dateTime.day().month().hour().minute())"))
+                } else if isMissing {
+                    ContentUnavailableView(
+                        "Photo Not Available",
+                        systemImage: "photo.badge.exclamationmark",
+                        description: Text("This photo is no longer in your photo library.")
+                    )
                 } else {
                     ProgressView()
                 }
@@ -52,9 +60,18 @@ private struct PhotoPage<Item: PhotoItem>: View {
             }
         }
         .task(id: item.assetIdentifier) {
-            let side = 1200 * displayScale
+            let side = Self.pixelSize(displayScale: displayScale)
             image = await library.image(for: item.assetIdentifier, targetSize: CGSize(width: side, height: side))
+            isMissing = image == nil
         }
+    }
+}
+
+extension PhotoPage {
+    /// The longest side, in pixels, a photo is loaded at: sharp on screen, yet small enough that the
+    /// pager, which keeps the neighbouring pages in memory too, stays light (about 12 MB per page).
+    static func pixelSize(displayScale: CGFloat) -> CGFloat {
+        min(1200 * displayScale, 2048)
     }
 }
 

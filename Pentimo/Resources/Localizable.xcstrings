@@ -647,6 +647,16 @@
         }
       }
     },
+    "Photo Not Available" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Foto nicht verfügbar"
+          }
+        }
+      }
+    },
     "Photo from %@" : {
       "localizations" : {
         "de" : {
@@ -983,6 +993,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Das gerade aufgenommene Foto"
+          }
+        }
+      }
+    },
+    "This photo is no longer in your photo library." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieses Foto ist nicht mehr in deiner Fotomediathek."
           }
         }
       }
