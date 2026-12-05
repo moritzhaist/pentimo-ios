@@ -16,7 +16,8 @@ struct RootView: View {
                 CameraScreen(viewModel: CameraViewModel(
                     cameraService: dependencies.cameraService,
                     library: dependencies.seriesLibrary,
-                    locationService: dependencies.locationService
+                    locationService: dependencies.locationService,
+                    defaults: dependencies.defaults
                 ))
                 .transition(.opacity)
             } else {

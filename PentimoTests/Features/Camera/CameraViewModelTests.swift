@@ -9,7 +9,7 @@ struct CameraViewModelTests {
     private let location = FixedLocationService()
 
     private func makeViewModel() -> CameraViewModel {
-        CameraViewModel(cameraService: camera, library: library.library, locationService: location)
+        CameraViewModel(cameraService: camera, library: library.library, locationService: location, defaults: library.defaults)
     }
 
     @Test("Starting with permission runs the camera and reads its zoom levels")
@@ -81,6 +81,17 @@ struct CameraViewModelTests {
         #expect(camera.currentZoom.displayFactor == 2)
         #expect(viewModel.currentZoom.displayFactor == 2)
     }
+
+    @Test("The grid setting is kept for the next launch")
+    func gridIsRemembered() {
+        let viewModel = makeViewModel()
+        #expect(!viewModel.isGridVisible)
+
+        viewModel.toggleGrid()
+
+        #expect(viewModel.isGridVisible)
+        #expect(makeViewModel().isGridVisible)
+    }
 }
 
 @Suite("CameraViewModel capture")
@@ -90,7 +101,12 @@ struct CameraViewModelCaptureTests {
     private let location = FixedLocationService()
 
     private func makeStartedViewModel() async -> CameraViewModel {
-        let viewModel = CameraViewModel(cameraService: camera, library: library.library, locationService: location)
+        let viewModel = CameraViewModel(
+            cameraService: camera,
+            library: library.library,
+            locationService: location,
+            defaults: library.defaults
+        )
         await viewModel.start()
         return viewModel
     }

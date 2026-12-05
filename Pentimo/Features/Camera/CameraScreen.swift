@@ -93,6 +93,10 @@ struct CameraScreen: View {
                     )
                     .animation(.easeInOut(duration: 0.2), value: viewModel.effectiveOverlayOpacity)
                 }
+                if viewModel.isGridVisible {
+                    ThirdsGrid()
+                        .transition(.opacity)
+                }
                 FocusIndicatorView(indicator: viewModel.focusIndicator)
                 overlayStatus
             case let .unavailable(message, canOpenSettings):
@@ -105,6 +109,7 @@ struct CameraScreen: View {
         }
         .aspectRatio(Theme.cameraAspectRatio, contentMode: .fit)
         .clipped()
+        .animation(.easeInOut(duration: 0.2), value: viewModel.isGridVisible)
     }
 
     /// A hint about the reference (wrong orientation, aspect ratio) or a progress indicator.
@@ -153,6 +158,24 @@ private struct CameraUnavailableView: View {
                     .buttonStyle(.glassProminent)
             }
         }
+    }
+}
+
+/// Two horizontal and two vertical lines that divide the image into thirds, for lining up a shot.
+private struct ThirdsGrid: View {
+    var body: some View {
+        Canvas { context, size in
+            var lines = Path()
+            for fraction in [1.0 / 3, 2.0 / 3] {
+                lines.move(to: CGPoint(x: size.width * fraction, y: 0))
+                lines.addLine(to: CGPoint(x: size.width * fraction, y: size.height))
+                lines.move(to: CGPoint(x: 0, y: size.height * fraction))
+                lines.addLine(to: CGPoint(x: size.width, y: size.height * fraction))
+            }
+            context.stroke(lines, with: .color(.white.opacity(0.45)), lineWidth: 0.5)
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
     }
 }
 

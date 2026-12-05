@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Tools at the top of the camera screen: flash, and overlay style and visibility when a reference is shown.
+/// Tools at the top of the camera screen: flash, grid, and overlay style and visibility when a reference is shown.
 struct CameraTopBar: View {
     let viewModel: CameraViewModel
     let iconRotation: Angle
@@ -19,6 +19,17 @@ struct CameraTopBar: View {
                 .accessibilityLabel("Flash")
                 .accessibilityValue(flashDescription)
             }
+            Button {
+                viewModel.toggleGrid()
+            } label: {
+                Image(systemName: "squareshape.split.3x3")
+                    .rotationEffect(iconRotation)
+                    .frame(width: 24, height: 24)
+            }
+            .tint(viewModel.isGridVisible ? .yellow : .white)
+            .accessibilityLabel("Grid")
+            .accessibilityValue(viewModel.isGridVisible ? Text("On") : Text("Off"))
+            .accessibilityIdentifier("grid")
             Spacer()
             if let series = viewModel.activeSeries {
                 ActiveSeriesChip(name: series.name, end: viewModel.endSeries)

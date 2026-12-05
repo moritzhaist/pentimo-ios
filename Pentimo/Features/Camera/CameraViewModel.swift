@@ -19,6 +19,7 @@ final class CameraViewModel {
     private let cameraService: any CameraService
     private let library: SeriesLibrary
     private let locationService: any LocationService
+    private let defaults: UserDefaults
     /// A zoom to apply once the camera has started, for example from a series.
     private var pendingZoomFactor: Double?
 
@@ -46,16 +47,27 @@ final class CameraViewModel {
     var overlayOpacity = 0.5
     /// Whether the reference is hidden for a moment to see the plain camera image.
     private(set) var isOverlayHidden = false
+    /// Whether the rule-of-thirds grid is shown over the camera image; kept across launches.
+    private(set) var isGridVisible: Bool {
+        didSet { defaults.set(isGridVisible, forKey: Self.gridKey) }
+    }
 
     /// A photo just taken, waiting for the user to decide where it goes.
     private(set) var pendingPhoto: PendingPhoto?
     /// The series the user is currently photographing for, if any.
     private(set) var activeSeries: Series?
 
-    init(cameraService: any CameraService, library: SeriesLibrary, locationService: any LocationService) {
+    init(
+        cameraService: any CameraService,
+        library: SeriesLibrary,
+        locationService: any LocationService,
+        defaults: UserDefaults = .standard
+    ) {
         self.cameraService = cameraService
         self.library = library
         self.locationService = locationService
+        self.defaults = defaults
+        isGridVisible = defaults.bool(forKey: Self.gridKey)
     }
 
     /// The series library, for the series screens.
@@ -100,6 +112,11 @@ final class CameraViewModel {
     func selectZoom(_ level: ZoomLevel) {
         cameraService.setZoom(level)
         currentZoom = level
+    }
+
+    /// Shows or hides the rule-of-thirds grid.
+    func toggleGrid() {
+        isGridVisible.toggle()
     }
 
     /// Switches the flash to the next mode (off → auto → on).
@@ -302,6 +319,7 @@ final class CameraViewModel {
     }
 
     private static let thumbnailPixelSize = CGSize(width: 160, height: 160)
+    static let gridKey = "showsGrid"
 }
 
 /// A photo that was taken but not saved yet.

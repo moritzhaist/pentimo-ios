@@ -10,7 +10,7 @@ struct CameraViewModelOverlayTests {
     private let location = FixedLocationService()
 
     private func makeViewModel() -> CameraViewModel {
-        CameraViewModel(cameraService: camera, library: library.library, locationService: location)
+        CameraViewModel(cameraService: camera, library: library.library, locationService: location, defaults: library.defaults)
     }
 
     private func sampleImage() -> UIImage {
