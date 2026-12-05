@@ -30,6 +30,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   is in use and only when a photo is taken. Can be switched off per series. The series detail shows
   a map of all places with a button to open Apple Maps.
 - Onboarding on first launch (three pages: the idea, permissions with reasons, start); can be skipped.
+- Rule-of-thirds grid, switched on and off at the top of the camera; the setting is kept.
+- Pinch to zoom, and a zoom dial when holding a lens button; series restore the exact zoom.
+- The thumbnail next to the shutter opens the photos taken with Pentimo (newest first, swipe for
+  older ones); a photo can be added to a series afterwards or used as reference.
+- *Series* button at the top of the camera for the series overview; the reference menu offers
+  *From Series…*.
+
+### Changed
+
+- The opacity slider, outline and hide buttons sit upright at the right edge of the camera image.
+- The outer ring of the shutter is petrol, the app's accent colour.
 - Simulated camera with a drawn sample scene for the Simulator and UI tests.
 - Xcode project for the iPhone app (iOS 27, portrait and landscape) with unit and UI test targets.
 - Feature-based folder structure with an MVVM placeholder camera screen.

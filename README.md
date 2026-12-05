@@ -60,9 +60,9 @@ The bundle identifier prefix is also set there.
 ```
 Pentimo/                 App target
   App/                   Entry point and composition root (dependency setup)
-  Features/              One folder per feature (Camera, Series, Onboarding)
+  Features/              One folder per feature (Camera, RecentPhotos, Series, Onboarding)
   Core/
-    Models/              SwiftData models (Series, SeriesPhoto)
+    Models/              SwiftData models (Series, SeriesPhoto) and RecentPhoto
     Services/            System access behind protocols (camera, photo library, location,
                          storage) and SeriesLibrary, which keeps series and albums in step
     ImageProcessing/     Downscaling and edge detection (Core Image)

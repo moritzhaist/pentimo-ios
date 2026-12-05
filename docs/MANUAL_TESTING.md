@@ -14,10 +14,19 @@ Each photo taken changes the scene's "season", so overlays show visible differen
 
 - The app opens directly in the camera. Allow camera access when asked.
 - Tap 0.5 / 1 / 2 (and the telephoto level on Pro iPhones) to change the zoom.
+- Pinch the image to zoom freely; a zoom dial appears below the image and the lens button shows
+  the exact value (for example 1.4×).
+- Touch and hold a lens button, then slide sideways: the dial follows your finger.
+- Tap the grid button (top left, next to the flash): thirds lines appear. Close and reopen the app:
+  the grid is still on.
+- The outer ring of the shutter is petrol.
 - Tap the flash button: off → automatic → on.
 - Tap the image: a yellow focus square appears (real focus only on an iPhone).
 - Take a photo: on first use, allow access to photos. The photo appears in the Photos app
   and as a thumbnail bottom left.
+- Tap the thumbnail: the photo opens large. Swipe right for older photos. *Add to Series* adds it
+  to a series afterwards (the button then shows the series), *Use as Reference* goes back to the
+  camera with this photo over the image.
 - Turn the iPhone sideways: the layout stays, icons turn. A landscape photo is saved upright.
 - Deny camera access in Settings › Pentimo: the camera screen explains it and offers to open Settings.
 
@@ -25,8 +34,10 @@ Each photo taken changes the scene's "season", so overlays show visible differen
 
 - Take a photo, then tap the layers button right of the shutter › *Use Last Photo*.
   The photo lies over the camera image; in the Simulator the scene has changed, so both are visible.
-- Drag the slider to change the opacity. Tap the eye (top right) to hide the reference briefly.
-- Tap the outline button (top right): only the outlines of the reference remain.
+- The reference tools sit at the right edge of the image. Drag the upright slider to change the
+  opacity (up = more visible). Tap the eye to hide the reference briefly.
+- Tap the outline button below the eye: only the outlines of the reference remain.
+- *From Series…* in the same menu continues a series: its latest photo becomes the reference.
 - *Choose from Library* picks any photo. Try a landscape photo: while you hold the iPhone upright
   a hint asks you to turn it; held sideways, the photo lines up with the camera image.
 - *Remove Reference* in the same menu removes it.
@@ -36,7 +47,7 @@ Each photo taken changes the scene's "season", so overlays show visible differen
 - Take a photo. In the sheet, choose *Add to Series*, type a name (for example "Garden") and tap *Create*.
   The series name appears at the top of the camera.
 - Take another photo: the sheet now offers *Add to “Garden”* directly.
-- Tap the thumbnail bottom left: the series overview opens. Open "Garden" to see the grid.
+- Tap *Series* at the top right: the series overview opens. Open "Garden" to see the grid.
 - Tap a photo to view it large. Long-press a photo › *Remove from Series*.
 - ••• › *Compare*: drag the divider between before and after; pick other photos below.
 - Tap the camera button at the bottom: back in the camera, the last photo of the series is the

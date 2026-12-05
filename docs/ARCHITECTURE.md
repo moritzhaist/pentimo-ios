@@ -57,8 +57,13 @@ photo library (asset + album) and SwiftData (`SeriesPhoto`).
 Pentimo photo or the latest photo of a series. `OverlayPlacement` decides rotation and fit for the
 way the iPhone is held; `ImageProcessing.edgeImage` creates the outline version off the main thread.
 
-**Next photo of a series.** `SeriesDetailScreen` → `CameraViewModel.startNewPhoto(in:)`: the latest
-photo becomes the reference, the stored zoom is restored and the series becomes the active one.
+**Next photo of a series.** `SeriesDetailScreen` or *From Series…* in the reference menu →
+`CameraViewModel.startNewPhoto(in:)`: the latest photo becomes the reference, the stored zoom is
+restored exactly and the series becomes the active one.
+
+**Recent photos.** `SeriesLibrary` remembers every photo taken with Pentimo as `RecentPhoto`
+(asset identifier, date, zoom, place; up to 200, in `UserDefaults`). The thumbnail next to the
+shutter opens `RecentPhotosScreen`; `SeriesLibrary.add(_:to:)` adds such a photo to a series later.
 
 ## Camera and orientation
 
@@ -67,6 +72,9 @@ photo becomes the reference, the stored zoom is restored and the series becomes 
 `AVCaptureDevice.RotationCoordinator` so photos are saved upright.
 The camera screen is locked to portrait (`OrientationLock`, `AppDelegate`); only the icons rotate,
 driven by `DeviceOrientationObserver`. Series screens allow all orientations except upside down.
+Zoom: the lens buttons come from `ZoomLevel.levels`; pinching and the zoom dial set any factor in
+`ZoomLevel.displayRange` (from the widest lens up to about 10×) via `CameraViewModel.setZoomFactor`.
+Lens buttons glide (`ramp(toVideoZoomFactor:)`), pinching sets the factor directly.
 The Simulator has no camera, so `SimulatedCameraService` draws a sample scene whose "season"
 changes with every photo.
 
