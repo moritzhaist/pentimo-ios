@@ -42,11 +42,31 @@ Each photo taken changes the scene's "season", so overlays show visible differen
   The photo lies over the camera image; in the Simulator the scene has changed, so both are visible.
 - The reference tools sit at the right edge of the image. Drag the upright slider to change the
   opacity (up = more visible). Tap the eye to hide the reference briefly.
-- Tap the outline button below the eye: only the outlines of the reference remain.
+- Tap the style button below the eye › *Outlines*: only the outlines of the reference remain.
 - *From Series…* in the same menu continues a series: its latest photo becomes the reference.
 - *Choose from Library* picks any photo. Try a landscape photo: while you hold the iPhone upright
   a hint asks you to turn it; held sideways, the photo lines up with the camera image.
 - *Remove Reference* in the same menu removes it.
+
+## Alignment help (level, guide, experimental styles)
+
+Best tried on the iPhone: the Simulator has no motion sensors and a fixed sample scene.
+
+- Switch the grid on: a level appears in the middle. Tilt the iPhone sideways: the middle line turns
+  like the horizon; held straight, the line closes and turns green, and the iPhone taps lightly.
+  Also try it held sideways.
+- Take a photo of a scene, then use it as reference (*Use Last Photo*). The level now compares with
+  that photo, even with the grid off: point higher or lower and the line moves up or down; turn
+  left or right and a small arrow with degrees appears below it. Back in the same position, it turns green.
+- With the reference on, a capsule at the top says what to do: *Further left/right*, *Higher*,
+  *Lower*, *Closer*, *Farther away*, and how well it matches in percent. Follow it: at *Lined up* it
+  turns green and the iPhone taps. Point at something else: *Looking for the scene*.
+- Style button › *Alignment Guide* switches the capsule off and on (kept after restarting).
+- Experimental (style button › *Experimental*): *Wipe* shows the reference left of a divider; drag
+  the round handle. *Blink* shows and hides the reference by itself. *Difference*: whatever already
+  matches turns dark. Tell us which of the three should stay.
+- Photos taken before this version have no stored attitude: with them, the level only shows the horizon
+  when the grid is on.
 
 ## Series
 
