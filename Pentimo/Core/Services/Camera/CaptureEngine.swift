@@ -27,6 +27,29 @@ nonisolated final class CaptureEngine: @unchecked Sendable {
     private var configuration: CaptureConfiguration?
     /// Delegates of photos still being processed; kept alive until they finish.
     private var pendingCaptures: [Int64: PhotoCaptureDelegate] = [:]
+    /// Whether the session should be running: set by `start()`, cleared by `stop()`.
+    private var wantsRunning = false
+    private var runtimeErrorObserver: (any NSObjectProtocol)?
+
+    init() {
+        // When iOS resets its media services (rare, but possible after heavy load), the session stops
+        // with a runtime error and the preview would stay black. Restart it, as Apple's AVCam does.
+        runtimeErrorObserver = NotificationCenter.default.addObserver(
+            forName: AVCaptureSession.runtimeErrorNotification,
+            object: session,
+            queue: nil
+        ) { [weak self] notification in
+            let error = notification.userInfo?[AVCaptureSessionErrorKey] as? AVError
+            guard error?.code == .mediaServicesWereReset else { return }
+            self?.restartAfterReset()
+        }
+    }
+
+    deinit {
+        if let runtimeErrorObserver {
+            NotificationCenter.default.removeObserver(runtimeErrorObserver)
+        }
+    }
 
     /// Configures the session on first use and starts it.
     func start() async throws(CameraError) -> CaptureConfiguration {
@@ -41,6 +64,7 @@ nonisolated final class CaptureEngine: @unchecked Sendable {
     /// Stops the session.
     func stop() {
         queue.async {
+            self.wantsRunning = false
             if self.session.isRunning {
                 self.session.stopRunning()
             }
@@ -99,7 +123,15 @@ nonisolated final class CaptureEngine: @unchecked Sendable {
 
     // MARK: - Queue-only helpers
 
+    private func restartAfterReset() {
+        queue.async {
+            guard self.wantsRunning, self.configuration != nil, !self.session.isRunning else { return }
+            self.session.startRunning()
+        }
+    }
+
     private func startOnQueue() -> Result<CaptureConfiguration, CameraError> {
+        wantsRunning = true
         if configuration == nil {
             switch configureOnQueue() {
             case .success(let configuration):
