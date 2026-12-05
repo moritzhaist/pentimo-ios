@@ -81,4 +81,8 @@ protocol PhotoLibraryService: AnyObject {
     /// Loads a photo, scaled to fit `targetSize` (in pixels).
     /// - Returns: `nil` if the photo no longer exists or cannot be loaded.
     func image(for assetIdentifier: String, targetSize: CGSize) async -> UIImage?
+
+    /// Reads technical details (lens, exposure, resolution …) of a photo.
+    /// - Returns: `nil` if the photo no longer exists or cannot be read.
+    func metadata(for assetIdentifier: String) async -> PhotoMetadata?
 }

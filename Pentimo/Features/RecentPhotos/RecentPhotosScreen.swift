@@ -10,6 +10,7 @@ struct RecentPhotosScreen: View {
     let useAsReference: (RecentPhoto) -> Void
     @Environment(\.dismiss) private var dismiss
     @State private var isChoosingSeries = false
+    @State private var showsInfo = false
 
     init(viewModel: RecentPhotosViewModel, useAsReference: @escaping (RecentPhoto) -> Void) {
         _viewModel = State(initialValue: viewModel)
@@ -48,15 +49,7 @@ struct RecentPhotosScreen: View {
     }
 
     private var pages: some View {
-        TabView(selection: $viewModel.selection) {
-            ForEach(viewModel.photos) { photo in
-                RecentPhotoPage(photo: photo, library: viewModel.library)
-                    .accessibilityIdentifier("recentPhoto")
-                    .tag(Optional(photo.id))
-            }
-        }
-        .tabViewStyle(.page(indexDisplayMode: .never))
-        .background(.black)
+        PhotoPager(items: viewModel.photos, selection: $viewModel.selection, library: viewModel.library, showsInfo: showsInfo)
     }
 
     /// Date and time of the photo on screen, like the title in the Photos app.
@@ -101,6 +94,10 @@ struct RecentPhotosScreen: View {
         ToolbarItem(placement: .principal) {
             title
         }
+        ToolbarItem(placement: .topBarLeading) {
+            PhotoInfoButton(showsInfo: $showsInfo)
+                .disabled(viewModel.photos.isEmpty)
+        }
         ToolbarItem(placement: .confirmationAction) {
             Button("Done", systemImage: "checkmark") { dismiss() }
                 .accessibilityIdentifier("closeRecentPhotos")
@@ -128,31 +125,5 @@ struct RecentPhotosScreen: View {
         }
         .buttonStyle(.glassProminent)
         .accessibilityIdentifier("addRecentToSeries")
-    }
-}
-
-/// One photo, loaded at screen size.
-private struct RecentPhotoPage: View {
-    let photo: RecentPhoto
-    let library: SeriesLibrary
-    @State private var image: UIImage?
-    @Environment(\.displayScale) private var displayScale
-
-    var body: some View {
-        ZStack {
-            if let image {
-                Image(uiImage: image)
-                    .resizable()
-                    .scaledToFit()
-                    .accessibilityLabel(Text("Photo from \(photo.capturedAt, format: .dateTime.day().month().hour().minute())"))
-            } else {
-                ProgressView()
-            }
-        }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .task(id: photo.id) {
-            let side = 1200 * displayScale
-            image = await library.image(for: photo.assetIdentifier, targetSize: CGSize(width: side, height: side))
-        }
     }
 }

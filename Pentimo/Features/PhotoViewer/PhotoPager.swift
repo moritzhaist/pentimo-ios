@@ -1,0 +1,122 @@
+import SwiftUI
+
+/// Photos shown one at a time; swipe sideways to move between them, like in the Photos app.
+///
+/// With `showsInfo` an info panel at the bottom shows when, where and how each photo was taken.
+struct PhotoPager<Item: PhotoItem>: View {
+    let items: [Item]
+    @Binding var selection: Item.ID?
+    let library: SeriesLibrary
+    let showsInfo: Bool
+
+    var body: some View {
+        TabView(selection: $selection) {
+            ForEach(items) { item in
+                PhotoPage(item: item, library: library, showsInfo: showsInfo)
+                    .tag(Optional(item.id))
+            }
+        }
+        .tabViewStyle(.page(indexDisplayMode: .never))
+        .background(.black)
+        .animation(.snappy, value: showsInfo)
+    }
+}
+
+/// One photo, loaded at screen size, with its info panel when asked for.
+private struct PhotoPage<Item: PhotoItem>: View {
+    let item: Item
+    let library: SeriesLibrary
+    let showsInfo: Bool
+    @State private var image: UIImage?
+    @Environment(\.displayScale) private var displayScale
+
+    var body: some View {
+        VStack(spacing: 0) {
+            ZStack {
+                if let image {
+                    Image(uiImage: image)
+                        .resizable()
+                        .scaledToFit()
+                        .accessibilityLabel(Text("Photo from \(item.capturedAt, format: .dateTime.day().month().hour().minute())"))
+                } else {
+                    ProgressView()
+                }
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            if showsInfo {
+                PhotoInfoPanel(item: item, library: library)
+                    .padding(.horizontal)
+                    .padding(.bottom, Theme.spacing)
+                    .transition(.move(edge: .bottom).combined(with: .opacity))
+            }
+        }
+        .task(id: item.assetIdentifier) {
+            let side = 1200 * displayScale
+            image = await library.image(for: item.assetIdentifier, targetSize: CGSize(width: side, height: side))
+        }
+    }
+}
+
+/// Shows or hides the info panel of the photo viewer.
+struct PhotoInfoButton: View {
+    @Binding var showsInfo: Bool
+
+    var body: some View {
+        Button {
+            showsInfo.toggle()
+        } label: {
+            Label("Info", systemImage: showsInfo ? "info.circle.fill" : "info.circle")
+        }
+        .accessibilityValue(showsInfo ? Text("On") : Text("Off"))
+        .accessibilityIdentifier("photoInfoButton")
+    }
+}
+
+/// The photos of a series, opened from its grid; swipe for the other photos.
+struct SeriesPhotoViewer: View {
+    let photos: [SeriesPhoto]
+    let library: SeriesLibrary
+    @State private var selection: SeriesPhoto.ID?
+    @State private var showsInfo = false
+    @Environment(\.dismiss) private var dismiss
+
+    init(photos: [SeriesPhoto], startingAt photo: SeriesPhoto, library: SeriesLibrary) {
+        self.photos = photos
+        self.library = library
+        _selection = State(initialValue: photo.id)
+    }
+
+    var body: some View {
+        NavigationStack {
+            PhotoPager(items: photos, selection: $selection, library: library, showsInfo: showsInfo)
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar {
+                    ToolbarItem(placement: .principal) {
+                        title
+                    }
+                    ToolbarItem(placement: .topBarLeading) {
+                        PhotoInfoButton(showsInfo: $showsInfo)
+                    }
+                    ToolbarItem(placement: .confirmationAction) {
+                        Button("Done", systemImage: "checkmark") { dismiss() }
+                            .accessibilityIdentifier("closePhotoViewer")
+                    }
+                }
+        }
+        // Photos are viewed on black, like in the Photos app.
+        .environment(\.colorScheme, .dark)
+    }
+
+    /// "3 of 7" under the date, so it is clear where in the series the photo is.
+    @ViewBuilder private var title: some View {
+        if let index = photos.firstIndex(where: { $0.id == selection }) {
+            VStack(spacing: 0) {
+                Text(photos[index].capturedAt, format: .dateTime.day().month(.wide).year())
+                    .font(.headline)
+                Text("\(index + 1) of \(photos.count)")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+        }
+    }
+}

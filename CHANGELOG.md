@@ -34,6 +34,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Pinch to zoom, and a zoom dial when holding a lens button; series restore the exact zoom.
 - The thumbnail next to the shutter opens the photos taken with Pentimo (newest first, swipe for
   older ones); a photo can be added to a series afterwards or used as reference.
+- Photo viewer: swipe between the photos of a series (and between recent photos); an info button
+  shows date, lens, zoom, resolution, file size, exposure values and place.
 - *Series* button at the top of the camera for the series overview; the reference menu offers
   *From Series…*.
 

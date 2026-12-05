@@ -97,6 +97,24 @@ final class SystemPhotoLibraryService: PhotoLibraryService {
         }
     }
 
+    func metadata(for assetIdentifier: String) async -> PhotoMetadata? {
+        guard let asset = PHAsset.fetchAssets(withLocalIdentifiers: [assetIdentifier], options: nil).firstObject else {
+            return nil
+        }
+        let options = PHImageRequestOptions()
+        options.isNetworkAccessAllowed = true
+        options.version = .current
+        let data: Data? = await withCheckedContinuation { continuation in
+            PHImageManager.default().requestImageDataAndOrientation(for: asset, options: options) { data, _, _, _ in
+                continuation.resume(returning: data)
+            }
+        }
+        var metadata = data.flatMap(PhotoMetadata.read(from:)) ?? PhotoMetadata()
+        metadata.pixelWidth = metadata.pixelWidth ?? asset.pixelWidth
+        metadata.pixelHeight = metadata.pixelHeight ?? asset.pixelHeight
+        return metadata
+    }
+
     // MARK: - Helpers
 
     private func ensureAuthorized() throws(PhotoLibraryError) {

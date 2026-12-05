@@ -58,6 +58,10 @@ final class InMemoryPhotoLibraryService: PhotoLibraryService {
         photos[assetIdentifier].flatMap(UIImage.init(data:))
     }
 
+    func metadata(for assetIdentifier: String) async -> PhotoMetadata? {
+        photos[assetIdentifier].flatMap(PhotoMetadata.read(from:))
+    }
+
     private func makeID(prefix: String) -> String {
         nextID += 1
         return "\(prefix)-\(nextID)"

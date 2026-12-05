@@ -149,6 +149,11 @@ final class SeriesLibrary {
         await photoLibrary.image(for: assetIdentifier, targetSize: targetSize)
     }
 
+    /// Reads technical details (lens, exposure, resolution …) of a photo.
+    func metadata(for assetIdentifier: String) async -> PhotoMetadata? {
+        await photoLibrary.metadata(for: assetIdentifier)
+    }
+
     /// Whether the photo still exists in the photo library.
     func isAvailable(_ photo: SeriesPhoto) -> Bool {
         photoLibrary.assetExists(photo.assetIdentifier)

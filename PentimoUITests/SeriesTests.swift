@@ -37,6 +37,17 @@ final class SeriesTests: XCTestCase {
         XCTAssertTrue(app.buttons["newPhotoInSeries"].waitForExistence(timeout: 5))
         attachScreenshot(of: app, named: "series-detail")
 
+        // Open a photo, show its info and swipe to the other photo.
+        app.buttons.matching(identifier: "seriesPhoto").firstMatch.tap()
+        let infoButton = app.buttons["photoInfoButton"]
+        XCTAssertTrue(infoButton.waitForExistence(timeout: 5))
+        infoButton.tap()
+        XCTAssertTrue(app.otherElements["photoInfo"].waitForExistence(timeout: 5))
+        attachScreenshot(of: app, named: "photo-info")
+        app.swipeLeft()
+        XCTAssertTrue(app.staticTexts["2 of 2"].waitForExistence(timeout: 5))
+        app.buttons["closePhotoViewer"].tap()
+
         // Next photo from the series: its last photo becomes the reference.
         app.buttons["newPhotoInSeries"].tap()
         XCTAssertTrue(app.sliders["Reference Opacity"].waitForExistence(timeout: 5))

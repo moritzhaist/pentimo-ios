@@ -4,6 +4,36 @@
     "%@×" : {
       "shouldTranslate" : false
     },
+    "%lld mm (35 mm equivalent)" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld mm (Kleinbild-Äquivalent)"
+          }
+        }
+      }
+    },
+    "%lld MP" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld MP"
+          }
+        }
+      }
+    },
+    "%lld of %lld" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld von %2$lld"
+          }
+        }
+      }
+    },
     "%lld photos" : {
       "localizations" : {
         "de" : {
@@ -364,6 +394,16 @@
         }
       }
     },
+    "Info" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Info"
+          }
+        }
+      }
+    },
     "Last Photo" : {
       "localizations" : {
         "de" : {
@@ -390,6 +430,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Karte mit %lld Aufnahmeorten"
+          }
+        }
+      }
+    },
+    "Map of where the photo was taken" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Karte mit dem Aufnahmeort"
           }
         }
       }

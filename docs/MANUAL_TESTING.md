@@ -48,7 +48,9 @@ Each photo taken changes the scene's "season", so overlays show visible differen
   The series name appears at the top of the camera.
 - Take another photo: the sheet now offers *Add to “Garden”* directly.
 - Tap *Series* at the top right: the series overview opens. Open "Garden" to see the grid.
-- Tap a photo to view it large. Long-press a photo › *Remove from Series*.
+- Tap a photo to view it large; swipe sideways for the other photos of the series ("2 of 5").
+  The info button (top left) shows date, lens, zoom, resolution, file size, exposure and place;
+  it stays on while you swipe. Long-press a photo in the grid › *Remove from Series*.
 - ••• › *Compare*: drag the divider between before and after; pick other photos below.
 - Tap the camera button at the bottom: back in the camera, the last photo of the series is the
   reference and the zoom of that photo is set again.

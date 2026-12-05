@@ -34,6 +34,7 @@ struct SeriesDetailScreen: View {
                         PhotoCell(photo: photo, library: viewModel.library)
                     }
                     .buttonStyle(.plain)
+                    .accessibilityIdentifier("seriesPhoto")
                     .contextMenu {
                         Button("Remove from Series", systemImage: "minus.circle", role: .destructive) {
                             Task { await viewModel.remove(photo) }
@@ -81,8 +82,8 @@ struct SeriesDetailScreen: View {
         .navigationDestination(isPresented: $isComparing) {
             CompareScreen(photos: viewModel.photos, library: viewModel.library)
         }
-        .sheet(item: $selectedPhoto) { photo in
-            PhotoViewer(photo: photo, library: viewModel.library)
+        .fullScreenCover(item: $selectedPhoto) { photo in
+            SeriesPhotoViewer(photos: viewModel.photos, startingAt: photo, library: viewModel.library)
         }
         .seriesDeletionDialog(series: $seriesToDelete) { _, deletingPhotos in
             Task { await viewModel.delete(deletingPhotos: deletingPhotos) }
@@ -115,39 +116,5 @@ private struct PhotoCell: View {
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(Text(photo.capturedAt.formatted(date: .long, time: .shortened)))
             .accessibilityAddTraits(.isButton)
-    }
-}
-
-/// One photo of a series, large, with its date.
-struct PhotoViewer: View {
-    let photo: SeriesPhoto
-    let library: SeriesLibrary
-    @Environment(\.dismiss) private var dismiss
-    @State private var image: UIImage?
-
-    var body: some View {
-        NavigationStack {
-            Group {
-                if let image {
-                    Image(uiImage: image)
-                        .resizable()
-                        .scaledToFit()
-                        .accessibilityLabel(Text(photo.capturedAt.formatted(date: .long, time: .shortened)))
-                } else {
-                    ProgressView()
-                }
-            }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .navigationTitle(photo.capturedAt.formatted(date: .abbreviated, time: .shortened))
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("Done", systemImage: "checkmark") { dismiss() }
-                }
-            }
-            .task {
-                image = await library.image(for: photo.assetIdentifier, targetSize: CGSize(width: 2400, height: 2400))
-            }
-        }
     }
 }
