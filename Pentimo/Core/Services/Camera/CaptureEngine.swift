@@ -1,4 +1,5 @@
 @preconcurrency import AVFoundation
+import CoreImage
 
 /// The camera configuration that results from starting the engine.
 ///
@@ -22,6 +23,10 @@ nonisolated final class CaptureEngine: @unchecked Sendable {
     let session = AVCaptureSession()
 
     private let photoOutput = AVCapturePhotoOutput()
+    /// Delivers frames for the alignment guide; frames flow only while a consumer is set.
+    private let videoOutput = AVCaptureVideoDataOutput()
+    private let frameDelegate = FrameDelegate()
+    private let videoQueue = DispatchQueue(label: "Pentimo.CaptureEngine.frames", qos: .utility)
     private let queue = DispatchQueue(label: "Pentimo.CaptureEngine")
     private var device: AVCaptureDevice?
     private var configuration: CaptureConfiguration?
@@ -68,6 +73,14 @@ nonisolated final class CaptureEngine: @unchecked Sendable {
             if self.session.isRunning {
                 self.session.stopRunning()
             }
+        }
+    }
+
+    /// Sends frames to a consumer, or stops sending them.
+    func setFrameConsumer(_ consumer: (any LiveFrameConsumer)?) {
+        queue.async {
+            self.frameDelegate.consumer = consumer
+            self.videoOutput.setSampleBufferDelegate(consumer == nil ? nil : self.frameDelegate, queue: self.videoQueue)
         }
     }
 
@@ -159,6 +172,11 @@ nonisolated final class CaptureEngine: @unchecked Sendable {
         session.addInput(input)
         guard session.canAddOutput(photoOutput) else { return .failure(.configurationFailed) }
         session.addOutput(photoOutput)
+        // Frames for the alignment guide are optional: without them the camera works as before.
+        videoOutput.alwaysDiscardsLateVideoFrames = true
+        if session.canAddOutput(videoOutput) {
+            session.addOutput(videoOutput)
+        }
         if let largest = device.activeFormat.supportedMaxPhotoDimensions.last {
             photoOutput.maxPhotoDimensions = largest
         }
@@ -277,5 +295,22 @@ nonisolated private final class PhotoCaptureDelegate: NSObject, AVCapturePhotoCa
         } else {
             completion(.failure(.captureFailed))
         }
+    }
+}
+
+/// Hands camera frames to the consumer, turned upright for the portrait screen.
+nonisolated private final class FrameDelegate: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate, @unchecked Sendable {
+    private let lock = NSLock()
+    private var storedConsumer: (any LiveFrameConsumer)?
+
+    var consumer: (any LiveFrameConsumer)? {
+        get { lock.withLock { storedConsumer } }
+        set { lock.withLock { storedConsumer = newValue } }
+    }
+
+    func captureOutput(_ output: AVCaptureOutput, didOutput sampleBuffer: CMSampleBuffer, from connection: AVCaptureConnection) {
+        guard let consumer, let pixelBuffer = CMSampleBufferGetImageBuffer(sampleBuffer) else { return }
+        // The back camera delivers landscape frames; turning them clockwise matches the portrait preview.
+        consumer.consume(CIImage(cvPixelBuffer: pixelBuffer).oriented(.right))
     }
 }

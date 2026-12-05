@@ -105,4 +105,7 @@ protocol CameraService: AnyObject {
 
     /// Connects the live image to a preview view.
     func connectPreview(_ view: CameraPreviewUIView)
+
+    /// Sends the live image to a consumer, for example to compare it with the reference; `nil` stops it.
+    func setFrameConsumer(_ consumer: (any LiveFrameConsumer)?)
 }

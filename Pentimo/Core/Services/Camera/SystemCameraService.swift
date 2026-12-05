@@ -55,6 +55,10 @@ final class SystemCameraService: CameraService {
         return CapturedPhoto(data: data, zoomFactor: currentZoom.displayFactor)
     }
 
+    func setFrameConsumer(_ consumer: (any LiveFrameConsumer)?) {
+        engine.setFrameConsumer(consumer)
+    }
+
     func connectPreview(_ view: CameraPreviewUIView) {
         previewView = view
         view.previewLayer.session = engine.session

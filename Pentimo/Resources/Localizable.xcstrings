@@ -120,6 +120,16 @@
         }
       }
     },
+    "Alignment Guide" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ausrichtungshilfe"
+          }
+        }
+      }
+    },
     "Allow" : {
       "localizations" : {
         "de" : {
@@ -236,6 +246,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aus Mediathek wählen"
+          }
+        }
+      }
+    },
+    "Closer" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Näher ran"
           }
         }
       }
@@ -390,6 +410,16 @@
         }
       }
     },
+    "Farther away" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weiter weg"
+          }
+        }
+      }
+    },
     "Flash" : {
       "localizations" : {
         "de" : {
@@ -410,6 +440,26 @@
         }
       }
     },
+    "Further left" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weiter nach links"
+          }
+        }
+      }
+    },
+    "Further right" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weiter nach rechts"
+          }
+        }
+      }
+    },
     "Grid" : {
       "localizations" : {
         "de" : {
@@ -426,6 +476,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vorlage ausblenden"
+          }
+        }
+      }
+    },
+    "Higher" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Höher"
           }
         }
       }
@@ -480,12 +540,42 @@
         }
       }
     },
+    "Lined up" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Passt"
+          }
+        }
+      }
+    },
     "Location (optional)" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Standort (optional)"
+          }
+        }
+      }
+    },
+    "Looking for the scene" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suche das Motiv …"
+          }
+        }
+      }
+    },
+    "Lower" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tiefer"
           }
         }
       }

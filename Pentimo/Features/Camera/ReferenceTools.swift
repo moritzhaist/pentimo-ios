@@ -37,6 +37,11 @@ struct ReferenceTools: View {
                     }
                     .pickerStyle(.inline)
                 }
+                Section {
+                    Toggle(isOn: guideSelection) {
+                        Label("Alignment Guide", systemImage: "scope")
+                    }
+                }
             } label: {
                 // The icon shows the current style; outlines read as "contours of the scene".
                 Image(systemName: viewModel.overlayStyle.symbolName)
@@ -61,6 +66,13 @@ struct ReferenceTools: View {
     /// The slider has no effect while the reference is hidden or in a style that shows it fully.
     private var isSliderDisabled: Bool {
         viewModel.isOverlayHidden || !viewModel.overlayStyle.usesOpacity
+    }
+
+    private var guideSelection: Binding<Bool> {
+        Binding(
+            get: { viewModel.isAlignmentGuideEnabled },
+            set: { _ in Task { await viewModel.toggleAlignmentGuide() } }
+        )
     }
 
     private var styleSelection: Binding<OverlayStyle> {

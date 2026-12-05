@@ -1,3 +1,4 @@
+import CoreImage
 import UIKit
 
 /// A ``CameraService`` for the Simulator, which has no camera.
@@ -7,6 +8,7 @@ import UIKit
 final class SimulatedCameraService: CameraService {
     private weak var previewView: CameraPreviewUIView?
     private var sceneIndex = 0
+    private var frameTask: Task<Void, Never>?
 
     var authorization: CameraAuthorization = .authorized
     let zoomLevels: [ZoomLevel] = [
@@ -47,6 +49,25 @@ final class SimulatedCameraService: CameraService {
     func connectPreview(_ view: CameraPreviewUIView) {
         previewView = view
         updatePreview()
+    }
+
+    /// Sends the drawn scene a few times per second, like a camera that holds still.
+    func setFrameConsumer(_ consumer: (any LiveFrameConsumer)?) {
+        frameTask?.cancel()
+        guard let consumer else { return }
+        frameTask = Task { [weak self] in
+            while !Task.isCancelled {
+                if let self, let frame = SampleScene.image(index: self.sceneIndex, zoom: self.currentZoom.displayFactor).cgImage {
+                    await Self.deliver(frame, to: consumer)
+                }
+                try? await Task.sleep(for: .milliseconds(200))
+            }
+        }
+    }
+
+    @concurrent
+    private static func deliver(_ frame: CGImage, to consumer: any LiveFrameConsumer) async {
+        consumer.consume(CIImage(cgImage: frame))
     }
 
     private func updatePreview() {

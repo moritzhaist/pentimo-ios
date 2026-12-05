@@ -24,6 +24,9 @@ final class OverlayTests: XCTestCase {
         useLastPhoto.tap()
 
         XCTAssertTrue(app.sliders["Reference Opacity"].waitForExistence(timeout: 5))
+        // The simulated camera shows the same scene as the reference, so the guide reports a match.
+        XCTAssertTrue(app.staticTexts["alignmentGuide"].waitForExistence(timeout: 5))
+        attachScreenshot(of: app, named: "alignment-guide")
         let styleMenu = app.buttons["overlayStyle"]
         XCTAssertTrue(styleMenu.exists)
         attachScreenshot(of: app, named: "overlay-photo")

@@ -47,6 +47,7 @@ struct CameraScreen: View {
             orientation.start()
         }
         .onDisappear { orientation.stop() }
+        .task(id: orientation.orientation) { await viewModel.updateHolding(orientation.orientation) }
         .sheet(item: Binding(get: { viewModel.pendingPhoto }, set: { if $0 == nil { viewModel.discardPendingPhoto() } })) { pending in
             CaptureReviewSheet(pending: pending, viewModel: viewModel)
         }
@@ -172,6 +173,9 @@ struct CameraScreen: View {
                     .padding(.vertical, 8)
                     .glassEffect(.regular, in: .capsule)
                     .rotationEffect(iconRotation)
+            } else if let guidance = viewModel.alignmentGuidance {
+                AlignmentGuideView(guidance: guidance, iconRotation: iconRotation)
+                    .transition(.opacity)
             }
             Spacer()
         }
@@ -185,6 +189,7 @@ struct CameraScreen: View {
         }
         .padding(.vertical, Theme.spacing)
         .animation(.snappy, value: hint)
+        .animation(.snappy, value: viewModel.alignmentGuidance == nil)
         .animation(.snappy, value: viewModel.reference?.id)
     }
 }

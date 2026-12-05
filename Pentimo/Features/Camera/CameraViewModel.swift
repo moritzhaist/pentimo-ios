@@ -23,6 +23,13 @@ final class CameraViewModel {
     private let defaults: UserDefaults
     /// A zoom to apply once the camera has started, for example from a series.
     private var pendingZoomFactor: Double?
+    /// Compares the live image with the reference for the alignment guide.
+    @ObservationIgnored var alignmentAnalyzer: AlignmentAnalyzer?
+    /// The generation of the reference the analyzer works with; older results are ignored.
+    @ObservationIgnored var alignmentGeneration = 0
+    @ObservationIgnored var alignmentSmoother = AlignmentSmoother()
+    /// How the iPhone is held, for placing the reference in the analysis and phrasing the hints.
+    @ObservationIgnored var holding: HoldingOrientation = .portrait
 
     private(set) var status: Status = .starting
     private(set) var zoomLevels: [ZoomLevel] = []
@@ -59,6 +66,12 @@ final class CameraViewModel {
     var wipePosition = 0.5
     /// Whether the reference is hidden for a moment to see the plain camera image.
     private(set) var isOverlayHidden = false
+    /// What the alignment guide currently suggests; `nil` while it is off or not possible.
+    var alignmentGuidance: AlignmentGuidance?
+    /// Whether the camera image is compared with the reference; kept across launches.
+    var isAlignmentGuideEnabled: Bool {
+        didSet { defaults.set(isAlignmentGuideEnabled, forKey: Self.alignmentGuideKey) }
+    }
     /// Whether the rule-of-thirds grid is shown over the camera image; kept across launches.
     private(set) var isGridVisible: Bool {
         didSet { defaults.set(isGridVisible, forKey: Self.gridKey) }
@@ -82,6 +95,8 @@ final class CameraViewModel {
         self.motionService = motionService
         self.defaults = defaults
         isGridVisible = defaults.bool(forKey: Self.gridKey)
+        isAlignmentGuideEnabled = defaults.object(forKey: Self.alignmentGuideKey) as? Bool ?? true
+        alignmentAnalyzer = AlignmentAnalyzer(onEstimate: Self.makeEstimateHandler(for: self))
     }
 
     /// The series library, for the series screens.
@@ -111,6 +126,7 @@ final class CameraViewModel {
             hasFlash = cameraService.hasFlash
             status = .running
             applyPendingZoom()
+            await updateAlignmentReference()
         } catch {
             status = .unavailable(message: error.message, canOpenSettings: false)
         }
@@ -253,6 +269,7 @@ final class CameraViewModel {
         referenceAttitude = assetIdentifier.flatMap { library.attitude(for: $0) }
         referenceEdges = nil
         isOverlayHidden = false
+        await updateAlignmentReference()
         if overlayStyle == .edges {
             await prepareEdges()
         }
@@ -265,6 +282,7 @@ final class CameraViewModel {
         referenceEdges = nil
         overlayStyle = .photo
         isOverlayHidden = false
+        stopAlignment()
     }
 
     /// Switches between the semi-transparent photo and its outlines.
@@ -404,6 +422,7 @@ final class CameraViewModel {
 
     private static let thumbnailPixelSize = CGSize(width: 160, height: 160)
     static let gridKey = "showsGrid"
+    static let alignmentGuideKey = "showsAlignmentGuide"
 }
 
 /// A photo that was taken but not saved yet.

@@ -60,4 +60,10 @@ final class CameraServiceStub: CameraService {
     }
 
     func connectPreview(_ view: CameraPreviewUIView) {}
+
+    private(set) var frameConsumer: (any LiveFrameConsumer)?
+
+    func setFrameConsumer(_ consumer: (any LiveFrameConsumer)?) {
+        frameConsumer = consumer
+    }
 }
