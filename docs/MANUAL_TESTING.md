@@ -48,7 +48,7 @@ Each photo taken changes the scene's "season", so overlays show visible differen
   a hint asks you to turn it; held sideways, the photo lines up with the camera image.
 - *Remove Reference* in the same menu removes it.
 
-## Alignment help (level, guide, experimental styles)
+## Alignment help (level and guide)
 
 Best tried on the iPhone: the Simulator has no motion sensors and a fixed sample scene.
 
@@ -62,9 +62,6 @@ Best tried on the iPhone: the Simulator has no motion sensors and a fixed sample
   *Lower*, *Closer*, *Farther away*, and how well it matches in percent. Follow it: at *Lined up* it
   turns green and the iPhone taps. Point at something else: *Looking for the scene*.
 - Style button › *Alignment Guide* switches the capsule off and on (kept after restarting).
-- Experimental (style button › *Experimental*): *Wipe* shows the reference left of a divider; drag
-  the round handle. *Blink* shows and hides the reference by itself. *Difference*: whatever already
-  matches turns dark. Tell us which of the three should stay.
 - Photos taken before this version have no stored attitude: with them, the level only shows the horizon
   when the grid is on.
 

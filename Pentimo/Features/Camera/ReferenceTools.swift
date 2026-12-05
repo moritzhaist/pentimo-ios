@@ -22,21 +22,12 @@ struct ReferenceTools: View {
 
             Menu {
                 Picker("Overlay Style", selection: styleSelection) {
-                    ForEach(OverlayStyle.allCases.filter { !$0.isExperimental }) { style in
+                    ForEach(OverlayStyle.allCases) { style in
                         Label { Text(style.title) } icon: { Image(systemName: style.symbolName) }
                             .tag(style)
                     }
                 }
                 .pickerStyle(.inline)
-                Section("Experimental") {
-                    Picker("Experimental Styles", selection: styleSelection) {
-                        ForEach(OverlayStyle.allCases.filter(\.isExperimental)) { style in
-                            Label { Text(style.title) } icon: { Image(systemName: style.symbolName) }
-                                .tag(style)
-                        }
-                    }
-                    .pickerStyle(.inline)
-                }
                 Section {
                     Toggle(isOn: guideSelection) {
                         Label("Alignment Guide", systemImage: "scope")
@@ -63,9 +54,9 @@ struct ReferenceTools: View {
         .animation(.snappy, value: iconRotation)
     }
 
-    /// The slider has no effect while the reference is hidden or in a style that shows it fully.
+    /// The slider has no effect while the reference is hidden.
     private var isSliderDisabled: Bool {
-        viewModel.isOverlayHidden || !viewModel.overlayStyle.usesOpacity
+        viewModel.isOverlayHidden
     }
 
     private var guideSelection: Binding<Bool> {

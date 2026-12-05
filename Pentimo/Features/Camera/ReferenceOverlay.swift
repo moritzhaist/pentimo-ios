@@ -16,35 +16,13 @@ enum OverlayStyle: Equatable, CaseIterable, Identifiable {
     case photo
     /// Only the outlines of the photo; easier to read when the scene changed a lot.
     case edges
-    /// Experimental: the reference on the left of a divider the user drags, the live image on the right.
-    case wipe
-    /// Experimental: the reference appears and disappears by itself, so differences catch the eye.
-    case blink
-    /// Experimental: the difference of both images; whatever already matches turns dark.
-    case difference
 
     var id: Self { self }
-
-    /// Styles still being tried out; they may be removed again.
-    var isExperimental: Bool {
-        switch self {
-        case .photo, .edges: false
-        case .wipe, .blink, .difference: true
-        }
-    }
-
-    /// Whether the opacity slider applies; the experimental styles always show the reference fully.
-    var usesOpacity: Bool {
-        !isExperimental
-    }
 
     var title: LocalizedStringResource {
         switch self {
         case .photo: "Photo"
         case .edges: "Outlines"
-        case .wipe: "Wipe"
-        case .blink: "Blink"
-        case .difference: "Difference"
         }
     }
 
@@ -52,9 +30,6 @@ enum OverlayStyle: Equatable, CaseIterable, Identifiable {
         switch self {
         case .photo: "photo"
         case .edges: "mountain.2"
-        case .wipe: "rectangle.split.2x1"
-        case .blink: "arrow.left.arrow.right"
-        case .difference: "circle.lefthalf.filled"
         }
     }
 }
@@ -122,11 +97,6 @@ struct ReferenceOverlayView: View {
     let style: OverlayStyle
     let opacity: Double
     let placement: OverlayPlacement
-    /// Where the divider of the wipe style is, 0…1 from the left edge.
-    var wipePosition = 0.5
-
-    /// How long the blink style shows and hides the reference.
-    private static let blinkInterval = 0.8
 
     var body: some View {
         GeometryReader { proxy in
@@ -136,16 +106,9 @@ struct ReferenceOverlayView: View {
                 .frame(width: size.width, height: size.height)
                 .rotationEffect(placement.rotation)
                 .position(x: proxy.size.width / 2, y: proxy.size.height / 2)
-                .mask(alignment: .leading) {
-                    // The wipe keeps only the part left of the divider, measured on the screen.
-                    Rectangle()
-                        .frame(width: style == .wipe ? proxy.size.width * wipePosition : proxy.size.width)
-                }
         }
         .clipped()
-        .modifier(BlinkModifier(isActive: style == .blink, interval: Self.blinkInterval))
         .opacity(opacity)
-        .blendMode(style == .difference ? .difference : .normal)
         .allowsHitTesting(false)
         .accessibilityHidden(true)
     }
@@ -153,7 +116,7 @@ struct ReferenceOverlayView: View {
     @ViewBuilder private var content: some View {
         let picture = Image(uiImage: image).resizable()
         switch style {
-        case .photo, .wipe, .blink, .difference:
+        case .photo:
             picture.aspectRatio(contentMode: placement.fillsFrame ? .fill : .fit)
         case .edges:
             picture
@@ -163,72 +126,4 @@ struct ReferenceOverlayView: View {
                 .shadow(color: .black.opacity(0.6), radius: 1)
         }
     }
-}
-
-/// Shows and hides the content in a steady rhythm, with a short fade.
-private struct BlinkModifier: ViewModifier {
-    let isActive: Bool
-    let interval: Double
-
-    func body(content: Content) -> some View {
-        if isActive {
-            TimelineView(.periodic(from: .now, by: interval)) { context in
-                let isVisible = Int(context.date.timeIntervalSinceReferenceDate / interval).isMultiple(of: 2)
-                content
-                    .opacity(isVisible ? 1 : 0)
-                    .animation(.easeInOut(duration: 0.15), value: isVisible)
-            }
-        } else {
-            content
-        }
-    }
-}
-
-/// The divider of the wipe style: a thin line with a handle to drag it sideways.
-struct WipeHandle: View {
-    @Binding var position: Double
-    let iconRotation: Angle
-
-    var body: some View {
-        GeometryReader { proxy in
-            let x = proxy.size.width * position
-            ZStack {
-                Rectangle()
-                    .fill(.white)
-                    .frame(width: 1.5)
-                    .shadow(color: .black.opacity(0.5), radius: 1)
-                    .allowsHitTesting(false)
-                Image(systemName: "arrow.left.and.right")
-                    .font(.footnote.weight(.semibold))
-                    .foregroundStyle(.white)
-                    .rotationEffect(iconRotation)
-                    .frame(width: 36, height: 36)
-                    .glassEffect(.regular.interactive(), in: .circle)
-                    .contentShape(.circle.inset(by: -8))
-                    // Below the middle, where the level is.
-                    .offset(y: proxy.size.height * 0.22)
-                    .gesture(
-                        DragGesture(coordinateSpace: .named(Self.space))
-                            .onChanged { value in
-                                position = min(max(value.location.x / max(proxy.size.width, 1), 0), 1)
-                            }
-                    )
-            }
-            .frame(height: proxy.size.height)
-            .position(x: x, y: proxy.size.height / 2)
-        }
-        .coordinateSpace(.named(Self.space))
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Wipe Divider")
-        .accessibilityValue(Text(position, format: .percent.precision(.fractionLength(0))))
-        .accessibilityAdjustableAction { direction in
-            switch direction {
-            case .increment: position = min(position + 0.1, 1)
-            case .decrement: position = max(position - 0.1, 0)
-            @unknown default: break
-            }
-        }
-    }
-
-    private static let space = "wipe"
 }

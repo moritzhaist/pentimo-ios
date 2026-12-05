@@ -35,12 +35,6 @@ final class OverlayTests: XCTestCase {
         app.buttons["Outlines"].tap()
         sleep(2)
         attachScreenshot(of: app, named: "overlay-edges")
-
-        styleMenu.tap()
-        XCTAssertTrue(app.buttons["Wipe"].waitForExistence(timeout: 2))
-        app.buttons["Wipe"].tap()
-        XCTAssertTrue(app.otherElements["Wipe Divider"].waitForExistence(timeout: 2))
-        attachScreenshot(of: app, named: "overlay-wipe")
     }
 }
 

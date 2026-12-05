@@ -46,13 +46,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   outlines, so changed colours and seasons matter little). A capsule at the top says what to do
   ("Further left", "Closer" …) with a match in percent, and turns green with a tap when lined up.
   Can be switched off in the overlay style menu.
-- Experimental overlay styles to try out: *Wipe* (draggable divider between reference and live image),
-  *Blink* (the reference appears and disappears) and *Difference* (matching areas turn dark).
 
 ### Changed
 
 - The opacity slider, outline and hide buttons sit upright at the right edge of the camera image.
-- The outline button became the overlay style menu (photo, outlines, experimental styles, alignment guide).
+- The outline button became the overlay style menu (photo, outlines, alignment guide).
 - The outer ring of the shutter is petrol, the app's accent colour.
 - Simulated camera with a drawn sample scene for the Simulator and UI tests.
 - Xcode project for the iPhone app (iOS 27, portrait and landscape) with unit and UI test targets.
