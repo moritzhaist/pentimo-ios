@@ -14,6 +14,7 @@ final class SimulatedCameraService: CameraService {
         ZoomLevel(displayFactor: 1, deviceFactor: 2),
         ZoomLevel(displayFactor: 2, deviceFactor: 4),
     ]
+    let zoomRange: ClosedRange<Double> = 0.5...10
     private(set) var currentZoom = ZoomLevel(displayFactor: 1, deviceFactor: 2)
     let hasFlash = true
 
@@ -27,7 +28,7 @@ final class SimulatedCameraService: CameraService {
 
     func stop() {}
 
-    func setZoom(_ level: ZoomLevel) {
+    func setZoom(_ level: ZoomLevel, animated: Bool) {
         currentZoom = level
         updatePreview()
     }

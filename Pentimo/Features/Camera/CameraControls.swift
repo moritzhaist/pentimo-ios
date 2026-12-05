@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Tools at the top of the camera screen: flash, grid, and overlay style and visibility when a reference is shown.
+/// Tools at the top of the camera screen: flash, grid and the active series.
 struct CameraTopBar: View {
     let viewModel: CameraViewModel
     let iconRotation: Angle
@@ -35,28 +35,6 @@ struct CameraTopBar: View {
                 ActiveSeriesChip(name: series.name, end: viewModel.endSeries)
             }
             Spacer()
-            if viewModel.reference != nil {
-                Button {
-                    Task { await viewModel.toggleOverlayStyle() }
-                } label: {
-                    Image(systemName: viewModel.overlayStyle == .edges ? "scribble.variable" : "photo")
-                        .rotationEffect(iconRotation)
-                        .frame(width: 24, height: 24)
-                }
-                .tint(viewModel.overlayStyle == .edges ? Color.accentColor : .white)
-                .accessibilityLabel("Outline Mode")
-                .accessibilityValue(viewModel.overlayStyle == .edges ? Text("On") : Text("Off"))
-
-                Button {
-                    viewModel.toggleOverlayVisibility()
-                } label: {
-                    Image(systemName: viewModel.isOverlayHidden ? "eye.slash" : "eye")
-                        .rotationEffect(iconRotation)
-                        .frame(width: 24, height: 24)
-                }
-                .tint(.white)
-                .accessibilityLabel(viewModel.isOverlayHidden ? Text("Show Reference") : Text("Hide Reference"))
-            }
         }
         .font(.body)
         .buttonStyle(.glass)
@@ -93,9 +71,7 @@ struct CameraBottomBar: View {
 
     var body: some View {
         VStack(spacing: Theme.spacing * 1.5) {
-            ZoomControl(levels: viewModel.zoomLevels, current: viewModel.currentZoom, iconRotation: iconRotation) {
-                viewModel.selectZoom($0)
-            }
+            ZoomControl(viewModel: viewModel, iconRotation: iconRotation)
             HStack {
                 thumbnail
                 Spacer()
@@ -157,39 +133,6 @@ struct ShutterButton: View {
     }
 }
 
-/// The row of zoom buttons (0.5×, 1×, 2× …) above the shutter.
-struct ZoomControl: View {
-    let levels: [ZoomLevel]
-    let current: ZoomLevel
-    let iconRotation: Angle
-    let select: (ZoomLevel) -> Void
-
-    var body: some View {
-        HStack(spacing: 2) {
-            ForEach(levels, id: \.self) { level in
-                let isSelected = level == current
-                Button {
-                    select(level)
-                } label: {
-                    Text(isSelected ? "\(level.label)×" : level.label)
-                        .font(.footnote.weight(.semibold).monospacedDigit())
-                        .foregroundStyle(isSelected ? Color.yellow : .white)
-                        .rotationEffect(iconRotation)
-                        .frame(width: 36, height: 36)
-                        .background(Circle().fill(.black.opacity(isSelected ? 0.45 : 0.25)))
-                        .contentShape(.circle)
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(Text("Zoom \(level.label)×"))
-                .accessibilityAddTraits(isSelected ? .isSelected : [])
-            }
-        }
-        .padding(4)
-        .glassEffect(.regular, in: .capsule)
-        .opacity(levels.count > 1 ? 1 : 0)
-    }
-}
-
 /// The button next to the shutter for choosing or removing the reference photo.
 struct ReferenceMenu: View {
     let viewModel: CameraViewModel
@@ -231,30 +174,6 @@ struct ReferenceMenu: View {
         }
         .accessibilityLabel("Reference Photo")
         .accessibilityIdentifier("referenceMenu")
-    }
-}
-
-/// Slider for the opacity of the reference photo.
-struct OpacitySlider: View {
-    @Binding var opacity: Double
-
-    var body: some View {
-        HStack(spacing: Theme.spacing) {
-            Image(systemName: "circle.dotted")
-                .accessibilityHidden(true)
-            Slider(value: $opacity, in: 0...1)
-                .tint(.accentColor)
-                .accessibilityLabel("Reference Opacity")
-                .accessibilityValue(Text(opacity, format: .percent.precision(.fractionLength(0))))
-            Image(systemName: "circle.fill")
-                .accessibilityHidden(true)
-        }
-        .font(.footnote)
-        .foregroundStyle(.white.opacity(0.8))
-        .padding(.horizontal, 16)
-        .padding(.vertical, 6)
-        .glassEffect(.regular, in: .capsule)
-        .padding(.horizontal, 40)
     }
 }
 

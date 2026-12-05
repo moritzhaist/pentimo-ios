@@ -12,6 +12,7 @@ final class SystemCameraService: CameraService {
 
     private(set) var zoomLevels: [ZoomLevel] = []
     private(set) var currentZoom: ZoomLevel = .standard
+    private(set) var zoomRange: ClosedRange<Double> = 1...1
     private(set) var hasFlash = false
 
     var authorization: CameraAuthorization {
@@ -29,6 +30,7 @@ final class SystemCameraService: CameraService {
         let configuration = try await engine.start()
         device = configuration.device
         zoomLevels = configuration.zoomLevels
+        zoomRange = configuration.zoomRange
         currentZoom = configuration.initialZoom
         hasFlash = configuration.hasFlash
         updateRotationCoordinator()
@@ -38,9 +40,9 @@ final class SystemCameraService: CameraService {
         engine.stop()
     }
 
-    func setZoom(_ level: ZoomLevel) {
+    func setZoom(_ level: ZoomLevel, animated: Bool) {
         currentZoom = level
-        engine.setZoom(level.deviceFactor)
+        engine.setZoom(level.deviceFactor, animated: animated)
     }
 
     func focus(atDevicePoint devicePoint: CGPoint) {

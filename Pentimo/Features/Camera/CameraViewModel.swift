@@ -26,6 +26,11 @@ final class CameraViewModel {
     private(set) var status: Status = .starting
     private(set) var zoomLevels: [ZoomLevel] = []
     private(set) var currentZoom: ZoomLevel = .standard
+    /// The displayed zoom factors reachable by pinching or with the zoom dial.
+    private(set) var zoomRange: ClosedRange<Double> = 1...1
+    /// Whether the zoom dial replaces the lens buttons, while pinching or scrubbing.
+    private(set) var isZoomDialVisible = false
+    private var zoomDialHideTask: Task<Void, Never>?
     private(set) var hasFlash = false
     private(set) var flashMode: FlashMode = .off
     private(set) var isCapturing = false
@@ -91,6 +96,7 @@ final class CameraViewModel {
         do {
             try await cameraService.start()
             zoomLevels = cameraService.zoomLevels
+            zoomRange = cameraService.zoomRange
             currentZoom = cameraService.currentZoom
             hasFlash = cameraService.hasFlash
             status = .running
@@ -108,10 +114,43 @@ final class CameraViewModel {
 
     // MARK: - Controls
 
-    /// Switches to another zoom level.
+    /// Switches to a lens level, gliding there like the system Camera app.
     func selectZoom(_ level: ZoomLevel) {
-        cameraService.setZoom(level)
+        cameraService.setZoom(level, animated: true)
         currentZoom = level
+    }
+
+    /// Zooms to any displayed factor within ``zoomRange``, for pinching and the zoom dial.
+    func setZoomFactor(_ displayFactor: Double) {
+        guard !zoomLevels.isEmpty else { return }
+        let clamped = min(max(displayFactor, zoomRange.lowerBound), zoomRange.upperBound)
+        // Snap to a lens when close, so the lens buttons show a clean "1×" or "2×".
+        let factor = zoomLevels.first { abs($0.displayFactor - clamped) < 0.02 }?.displayFactor ?? clamped
+        let level = zoomLevels.first { $0.displayFactor == factor } ?? ZoomLevel.continuous(displayFactor: factor, in: zoomLevels)
+        guard level != currentZoom else { return }
+        cameraService.setZoom(level, animated: false)
+        currentZoom = level
+    }
+
+    /// Shows the zoom dial while the user pinches or scrubs.
+    func beginZoomAdjustment() {
+        zoomDialHideTask?.cancel()
+        isZoomDialVisible = true
+    }
+
+    /// Hides the zoom dial shortly after the user lets go, unless they touch it again.
+    func endZoomAdjustment() {
+        zoomDialHideTask?.cancel()
+        zoomDialHideTask = Task {
+            try? await Task.sleep(for: .seconds(1.5))
+            guard !Task.isCancelled else { return }
+            isZoomDialVisible = false
+        }
+    }
+
+    /// The lens button that stands for the current zoom.
+    var currentLens: ZoomLevel? {
+        currentZoom.lens(in: zoomLevels)
     }
 
     /// Shows or hides the rule-of-thirds grid.
@@ -307,10 +346,10 @@ final class CameraViewModel {
     }
 
     private func applyPendingZoom() {
-        guard let factor = pendingZoomFactor, status == .running,
-              let level = ZoomLevel.closest(to: factor, in: zoomLevels) else { return }
+        guard let factor = pendingZoomFactor, status == .running, !zoomLevels.isEmpty else { return }
         pendingZoomFactor = nil
-        selectZoom(level)
+        // The exact zoom of the last photo, so the next one lines up; clamped on another iPhone.
+        setZoomFactor(factor)
     }
 
     private func loadLastPhotoThumbnail() async {

@@ -39,4 +39,32 @@ struct ZoomLevelTests {
         #expect(ZoomLevel.closest(to: 5, in: levels)?.displayFactor == 3)
         #expect(ZoomLevel.closest(to: 0.5, in: levels)?.displayFactor == 0.5)
     }
+
+    @Test("Pinching reaches from the widest lens up to 10×, within the camera's limit")
+    func displayRange() {
+        let levels = ZoomLevel.levels(switchOverFactors: [2, 8], displayMultiplier: 0.5, maxDeviceFactor: 200)
+
+        #expect(ZoomLevel.displayRange(levels: levels, maxDeviceFactor: 200, displayMultiplier: 0.5) == 0.5...10)
+        #expect(ZoomLevel.displayRange(levels: levels, maxDeviceFactor: 12, displayMultiplier: 0.5) == 0.5...6)
+    }
+
+    @Test("A continuous zoom converts to the device factor of the camera")
+    func continuousLevel() {
+        let levels = ZoomLevel.levels(switchOverFactors: [2, 8], displayMultiplier: 0.5, maxDeviceFactor: 30)
+
+        let level = ZoomLevel.continuous(displayFactor: 1.5, in: levels)
+
+        #expect(level.deviceFactor == 3)
+        #expect(level.displayFactor == 1.5)
+    }
+
+    @Test("The lens button for a zoom is the longest lens not longer than it")
+    func lensForZoom() {
+        let levels = ZoomLevel.levels(switchOverFactors: [2, 8], displayMultiplier: 0.5, maxDeviceFactor: 30)
+
+        #expect(ZoomLevel.continuous(displayFactor: 1.4, in: levels).lens(in: levels)?.displayFactor == 1)
+        #expect(ZoomLevel.continuous(displayFactor: 3, in: levels).lens(in: levels)?.displayFactor == 2)
+        #expect(ZoomLevel.continuous(displayFactor: 7, in: levels).lens(in: levels)?.displayFactor == 4)
+        #expect(ZoomLevel.continuous(displayFactor: 0.5, in: levels).lens(in: levels)?.displayFactor == 0.5)
+    }
 }

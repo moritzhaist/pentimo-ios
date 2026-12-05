@@ -73,8 +73,11 @@ protocol CameraService: AnyObject {
     /// Empty until the camera has been started.
     var zoomLevels: [ZoomLevel] { get }
 
-    /// The zoom level currently in use.
+    /// The zoom level currently in use; while pinching it can lie between the lens levels.
     var currentZoom: ZoomLevel { get }
+
+    /// The displayed zoom factors reachable by pinching, for example 0.5…10.
+    var zoomRange: ClosedRange<Double> { get }
 
     /// Whether the active camera has a flash.
     var hasFlash: Bool { get }
@@ -89,8 +92,9 @@ protocol CameraService: AnyObject {
     /// Stops the camera, for example when the app goes to the background.
     func stop()
 
-    /// Switches to a zoom level from ``zoomLevels``.
-    func setZoom(_ level: ZoomLevel)
+    /// Zooms to a level: one of ``zoomLevels``, or one in between while pinching.
+    /// - Parameter animated: Glides to the new zoom, as when tapping a lens button.
+    func setZoom(_ level: ZoomLevel, animated: Bool)
 
     /// Focuses and meters exposure on a point.
     /// - Parameter devicePoint: The point in the camera's coordinate space (0…1 in both axes).

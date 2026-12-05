@@ -82,6 +82,26 @@ struct CameraViewModelTests {
         #expect(viewModel.currentZoom.displayFactor == 2)
     }
 
+    @Test("Pinching zooms continuously within the camera's range and snaps to lenses")
+    func pinchZoom() async {
+        let viewModel = makeViewModel()
+        await viewModel.start()
+
+        viewModel.setZoomFactor(1.5)
+        #expect(viewModel.currentZoom.displayFactor == 1.5)
+        #expect(camera.currentZoom.deviceFactor == 3)
+        #expect(viewModel.currentLens?.displayFactor == 1)
+
+        viewModel.setZoomFactor(40)
+        #expect(viewModel.currentZoom.displayFactor == 10)
+
+        viewModel.setZoomFactor(0.1)
+        #expect(viewModel.currentZoom.displayFactor == 0.5)
+
+        viewModel.setZoomFactor(2.01)
+        #expect(viewModel.currentZoom == viewModel.zoomLevels[2])
+    }
+
     @Test("The grid setting is kept for the next launch")
     func gridIsRemembered() {
         let viewModel = makeViewModel()
@@ -206,5 +226,22 @@ struct CameraViewModelCaptureTests {
 
         #expect(viewModel.activeSeries?.name == "Tree")
         #expect(viewModel.currentZoom.displayFactor == 2)
+    }
+
+    @Test("A series restores the exact zoom of its last photo, not just the nearest lens")
+    func startNewPhotoRestoresExactZoom() async {
+        let viewModel = await makeStartedViewModel()
+        viewModel.setZoomFactor(1.5)
+        await viewModel.capture()
+        await viewModel.savePendingPhoto(to: .newSeries(name: "Bridge"))
+        guard let series = viewModel.activeSeries else {
+            Issue.record("Expected an active series")
+            return
+        }
+        viewModel.selectZoom(viewModel.zoomLevels[0])
+
+        await viewModel.startNewPhoto(in: series)
+
+        #expect(viewModel.currentZoom.displayFactor == 1.5)
     }
 }

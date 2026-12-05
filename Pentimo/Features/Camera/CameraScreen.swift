@@ -10,6 +10,8 @@ struct CameraScreen: View {
     @State private var isPickingReference = false
     @State private var pickedReference: PhotosPickerItem?
     @State private var isShowingSeries = false
+    /// The zoom when the current pinch began.
+    @State private var pinchStartFactor: Double?
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.openURL) private var openURL
 
@@ -109,7 +111,25 @@ struct CameraScreen: View {
         }
         .aspectRatio(Theme.cameraAspectRatio, contentMode: .fit)
         .clipped()
+        .simultaneousGesture(pinchToZoom)
         .animation(.easeInOut(duration: 0.2), value: viewModel.isGridVisible)
+    }
+
+    private var pinchToZoom: some Gesture {
+        MagnifyGesture()
+            .onChanged { value in
+                if pinchStartFactor == nil {
+                    pinchStartFactor = viewModel.currentZoom.displayFactor
+                    viewModel.beginZoomAdjustment()
+                }
+                if let start = pinchStartFactor {
+                    viewModel.setZoomFactor(start * value.magnification)
+                }
+            }
+            .onEnded { _ in
+                pinchStartFactor = nil
+                viewModel.endZoomAdjustment()
+            }
     }
 
     /// A hint about the reference (wrong orientation, aspect ratio) or a progress indicator.
@@ -130,9 +150,13 @@ struct CameraScreen: View {
                     .rotationEffect(iconRotation)
             }
             Spacer()
+        }
+        .frame(maxWidth: .infinity)
+        .overlay(alignment: .trailing) {
             if viewModel.reference != nil {
-                OpacitySlider(opacity: $viewModel.overlayOpacity)
-                    .transition(.opacity.combined(with: .move(edge: .bottom)))
+                ReferenceTools(viewModel: viewModel, iconRotation: iconRotation)
+                    .padding(.trailing, Theme.spacing)
+                    .transition(.opacity.combined(with: .move(edge: .trailing)))
             }
         }
         .padding(.vertical, Theme.spacing)

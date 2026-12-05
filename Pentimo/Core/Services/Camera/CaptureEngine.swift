@@ -7,6 +7,7 @@
 nonisolated struct CaptureConfiguration: @unchecked Sendable {
     let device: AVCaptureDevice
     let zoomLevels: [ZoomLevel]
+    let zoomRange: ClosedRange<Double>
     let initialZoom: ZoomLevel
     let hasFlash: Bool
 }
@@ -47,11 +48,20 @@ nonisolated final class CaptureEngine: @unchecked Sendable {
     }
 
     /// Sets the zoom factor of the device.
-    func setZoom(_ factor: CGFloat) {
+    /// - Parameter animated: Glides to the factor instead of jumping, as the system Camera app does for lens buttons.
+    func setZoom(_ factor: CGFloat, animated: Bool) {
         queue.async {
             guard let device = self.device else { return }
             self.withLockedDevice(device) {
-                device.videoZoomFactor = min(max(factor, device.minAvailableVideoZoomFactor), device.maxAvailableVideoZoomFactor)
+                let factor = min(max(factor, device.minAvailableVideoZoomFactor), device.maxAvailableVideoZoomFactor)
+                if animated {
+                    device.ramp(toVideoZoomFactor: factor, withRate: Self.zoomRampRate)
+                } else {
+                    if device.isRampingVideoZoom {
+                        device.cancelVideoZoomRamp()
+                    }
+                    device.videoZoomFactor = factor
+                }
             }
         }
     }
@@ -127,6 +137,11 @@ nonisolated final class CaptureEngine: @unchecked Sendable {
             displayMultiplier: Double(device.displayVideoZoomFactorMultiplier),
             maxDeviceFactor: Double(device.maxAvailableVideoZoomFactor)
         )
+        let zoomRange = ZoomLevel.displayRange(
+            levels: levels,
+            maxDeviceFactor: Double(device.maxAvailableVideoZoomFactor),
+            displayMultiplier: Double(device.displayVideoZoomFactorMultiplier)
+        )
         let initialZoom = ZoomLevel.closest(to: 1, in: levels) ?? .standard
         withLockedDevice(device) {
             device.videoZoomFactor = initialZoom.deviceFactor
@@ -138,6 +153,7 @@ nonisolated final class CaptureEngine: @unchecked Sendable {
         return .success(CaptureConfiguration(
             device: device,
             zoomLevels: levels,
+            zoomRange: zoomRange,
             initialZoom: initialZoom,
             hasFlash: device.hasFlash
         ))
@@ -184,6 +200,9 @@ nonisolated final class CaptureEngine: @unchecked Sendable {
             // Another process holds the lock; the change is skipped and the camera keeps working.
         }
     }
+
+    /// How fast lens buttons zoom, in powers of two per second.
+    private static let zoomRampRate: Float = 6
 
     /// Prefers the multi-lens camera so that 0.5× and telephoto are available.
     private static func bestBackCamera() -> AVCaptureDevice? {

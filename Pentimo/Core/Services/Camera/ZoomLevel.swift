@@ -51,6 +51,33 @@ nonisolated struct ZoomLevel: Hashable, Sendable {
         levels.min { abs($0.displayFactor - displayFactor) < abs($1.displayFactor - displayFactor) }
     }
 
+    /// The range of displayed zoom factors that pinching and the zoom dial can reach.
+    ///
+    /// It starts at the widest lens and ends at the camera's maximum, but at most at 10×
+    /// (or 2.5 times the longest lens, whichever is higher), like the digital zoom of the system Camera app.
+    static func displayRange(levels: [ZoomLevel], maxDeviceFactor: Double, displayMultiplier: Double) -> ClosedRange<Double> {
+        let lower = levels.first?.displayFactor ?? 1
+        let longestLens = levels.last?.displayFactor ?? 1
+        let upper = min(maxDeviceFactor * displayMultiplier, max(10, longestLens * 2.5))
+        return lower...max(lower, upper)
+    }
+
+    /// A zoom level for any displayed factor, for example while pinching.
+    /// - Parameter levels: The camera's lens levels; they define how displayed and device factors relate.
+    static func continuous(displayFactor: Double, in levels: [ZoomLevel]) -> ZoomLevel {
+        guard let base = levels.first, base.displayFactor > 0 else {
+            return ZoomLevel(displayFactor: displayFactor, deviceFactor: CGFloat(displayFactor))
+        }
+        let multiplier = base.displayFactor / Double(base.deviceFactor)
+        return ZoomLevel(displayFactor: displayFactor, deviceFactor: CGFloat(displayFactor / multiplier))
+    }
+
+    /// The lens button that stands for this zoom: the longest lens that is not longer than the zoom.
+    /// At 1.4× this is the 1× lens, at 3× the 2× lens.
+    func lens(in levels: [ZoomLevel]) -> ZoomLevel? {
+        levels.last { $0.displayFactor <= displayFactor + 0.05 } ?? levels.first
+    }
+
     /// Rounds to one decimal so that 0.4999 shows as 0.5.
     private static func rounded(_ value: Double) -> Double {
         (value * 10).rounded() / 10

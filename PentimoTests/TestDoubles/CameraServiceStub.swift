@@ -12,6 +12,7 @@ final class CameraServiceStub: CameraService {
         ZoomLevel(displayFactor: 1, deviceFactor: 2),
         ZoomLevel(displayFactor: 2, deviceFactor: 4),
     ]
+    var zoomRange: ClosedRange<Double> = 0.5...10
     var currentZoom = ZoomLevel(displayFactor: 1, deviceFactor: 2)
     var hasFlash = true
     /// The error `start()` throws, if any.
@@ -44,7 +45,7 @@ final class CameraServiceStub: CameraService {
         isRunning = false
     }
 
-    func setZoom(_ level: ZoomLevel) {
+    func setZoom(_ level: ZoomLevel, animated: Bool) {
         currentZoom = level
     }
 
