@@ -121,7 +121,7 @@ struct CameraBottomBar: View {
     }
 }
 
-/// The round shutter button.
+/// The round shutter button; the outer ring uses the petrol accent colour.
 struct ShutterButton: View {
     let isBusy: Bool
     let action: () -> Void
@@ -130,7 +130,7 @@ struct ShutterButton: View {
         Button(action: action) {
             ZStack {
                 Circle()
-                    .strokeBorder(.white, lineWidth: 4)
+                    .strokeBorder(Color.accentColor, lineWidth: 4)
                 Circle()
                     .fill(.white)
                     .padding(8)
