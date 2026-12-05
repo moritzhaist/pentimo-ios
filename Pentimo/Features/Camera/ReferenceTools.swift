@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// The reference controls at the right edge of the camera image: hide, outline mode and opacity.
+/// The reference controls at the right edge of the camera image: hide, overlay style and opacity.
 ///
 /// They sit at the edge, like the exposure control of the system Camera app, so they stay clear
 /// of pinching in the middle of the image and of the zoom buttons below it.
@@ -20,26 +20,54 @@ struct ReferenceTools: View {
             .tint(.white)
             .accessibilityLabel(viewModel.isOverlayHidden ? Text("Show Reference") : Text("Hide Reference"))
 
-            Button {
-                Task { await viewModel.toggleOverlayStyle() }
+            Menu {
+                Picker("Overlay Style", selection: styleSelection) {
+                    ForEach(OverlayStyle.allCases.filter { !$0.isExperimental }) { style in
+                        Label { Text(style.title) } icon: { Image(systemName: style.symbolName) }
+                            .tag(style)
+                    }
+                }
+                .pickerStyle(.inline)
+                Section("Experimental") {
+                    Picker("Experimental Styles", selection: styleSelection) {
+                        ForEach(OverlayStyle.allCases.filter(\.isExperimental)) { style in
+                            Label { Text(style.title) } icon: { Image(systemName: style.symbolName) }
+                                .tag(style)
+                        }
+                    }
+                    .pickerStyle(.inline)
+                }
             } label: {
-                // Mountain outlines read as "contours of the scene"; the tint shows whether the mode is on.
-                Image(systemName: "mountain.2")
+                // The icon shows the current style; outlines read as "contours of the scene".
+                Image(systemName: viewModel.overlayStyle.symbolName)
                     .rotationEffect(iconRotation)
                     .frame(width: 22, height: 22)
             }
-            .tint(viewModel.overlayStyle == .edges ? Color.accentColor : .white)
-            .accessibilityLabel("Outline Mode")
-            .accessibilityValue(viewModel.overlayStyle == .edges ? Text("On") : Text("Off"))
+            .tint(viewModel.overlayStyle == .photo ? .white : Color.accentColor)
+            .accessibilityLabel("Overlay Style")
+            .accessibilityValue(Text(viewModel.overlayStyle.title))
+            .accessibilityIdentifier("overlayStyle")
 
             VerticalOpacitySlider(opacity: $viewModel.overlayOpacity)
-                .disabled(viewModel.isOverlayHidden)
-                .opacity(viewModel.isOverlayHidden ? 0.5 : 1)
+                .disabled(isSliderDisabled)
+                .opacity(isSliderDisabled ? 0.5 : 1)
         }
         .font(.body)
         .buttonStyle(.glass)
         .buttonBorderShape(.circle)
         .animation(.snappy, value: iconRotation)
+    }
+
+    /// The slider has no effect while the reference is hidden or in a style that shows it fully.
+    private var isSliderDisabled: Bool {
+        viewModel.isOverlayHidden || !viewModel.overlayStyle.usesOpacity
+    }
+
+    private var styleSelection: Binding<OverlayStyle> {
+        Binding(
+            get: { viewModel.overlayStyle },
+            set: { style in Task { await viewModel.setOverlayStyle(style) } }
+        )
     }
 }
 

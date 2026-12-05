@@ -55,6 +55,8 @@ final class CameraViewModel {
     private(set) var overlayStyle: OverlayStyle = .photo
     /// The opacity of the reference chosen with the slider (0…1).
     var overlayOpacity = 0.5
+    /// Where the divider of the wipe style is, 0…1 from the left edge.
+    var wipePosition = 0.5
     /// Whether the reference is hidden for a moment to see the plain camera image.
     private(set) var isOverlayHidden = false
     /// Whether the rule-of-thirds grid is shown over the camera image; kept across launches.
@@ -193,14 +195,15 @@ final class CameraViewModel {
     /// The image to draw over the camera: the photo or its outlines.
     var overlayImage: UIImage? {
         switch overlayStyle {
-        case .photo: reference?.image
+        case .photo, .wipe, .blink, .difference: reference?.image
         case .edges: referenceEdges
         }
     }
 
     /// The opacity actually used, taking the hide toggle into account.
     var effectiveOverlayOpacity: Double {
-        isOverlayHidden ? 0 : overlayOpacity
+        if isOverlayHidden { return 0 }
+        return overlayStyle.usesOpacity ? overlayOpacity : 1
     }
 
     /// How the reference is placed for the way the iPhone is held.
@@ -266,8 +269,16 @@ final class CameraViewModel {
 
     /// Switches between the semi-transparent photo and its outlines.
     func toggleOverlayStyle() async {
-        overlayStyle = overlayStyle == .photo ? .edges : .photo
-        if overlayStyle == .edges, referenceEdges == nil {
+        await setOverlayStyle(overlayStyle == .edges ? .photo : .edges)
+    }
+
+    /// Draws the reference in another style; computes the outlines when they are first needed.
+    func setOverlayStyle(_ style: OverlayStyle) async {
+        overlayStyle = style
+        if style == .wipe {
+            wipePosition = 0.5
+        }
+        if style == .edges, referenceEdges == nil {
             await prepareEdges()
         }
     }

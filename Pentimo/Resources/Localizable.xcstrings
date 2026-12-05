@@ -170,6 +170,16 @@
         }
       }
     },
+    "Blink" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Blinken"
+          }
+        }
+      }
+    },
     "Camera" : {
       "localizations" : {
         "de" : {
@@ -310,6 +320,16 @@
         }
       }
     },
+    "Difference" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Differenz"
+          }
+        }
+      }
+    },
     "Discard" : {
       "localizations" : {
         "de" : {
@@ -346,6 +366,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Doppeltippen, um keine Fotos mehr zu dieser Serie hinzuzufügen."
+          }
+        }
+      }
+    },
+    "Experimental" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Experimentell"
+          }
+        }
+      }
+    },
+    "Experimental Styles" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Experimentelle Darstellungen"
           }
         }
       }
@@ -610,12 +650,22 @@
         }
       }
     },
-    "Outline Mode" : {
+    "Outlines" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kantenmodus"
+            "value" : "Konturen"
+          }
+        }
+      }
+    },
+    "Overlay Style" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Overlay-Darstellung"
           }
         }
       }
@@ -656,6 +706,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Berechtigungen"
+          }
+        }
+      }
+    },
+    "Photo" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Foto"
           }
         }
       }
@@ -1146,6 +1206,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Als Referenz verwenden"
+          }
+        }
+      }
+    },
+    "Wipe" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wischer"
+          }
+        }
+      }
+    },
+    "Wipe Divider" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wischer-Trennlinie"
           }
         }
       }

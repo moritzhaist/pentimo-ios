@@ -108,9 +108,14 @@ struct CameraScreen: View {
                         image: image,
                         style: viewModel.overlayStyle,
                         opacity: viewModel.effectiveOverlayOpacity,
-                        placement: placement
+                        placement: placement,
+                        wipePosition: viewModel.wipePosition
                     )
                     .animation(.easeInOut(duration: 0.2), value: viewModel.effectiveOverlayOpacity)
+                    if viewModel.overlayStyle == .wipe, !viewModel.isOverlayHidden {
+                        WipeHandle(position: $viewModel.wipePosition, iconRotation: iconRotation)
+                            .transition(.opacity)
+                    }
                 }
                 if viewModel.isGridVisible {
                     ThirdsGrid()

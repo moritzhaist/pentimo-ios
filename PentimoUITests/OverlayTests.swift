@@ -24,11 +24,20 @@ final class OverlayTests: XCTestCase {
         useLastPhoto.tap()
 
         XCTAssertTrue(app.sliders["Reference Opacity"].waitForExistence(timeout: 5))
-        XCTAssertTrue(app.buttons["Outline Mode"].exists)
+        let styleMenu = app.buttons["overlayStyle"]
+        XCTAssertTrue(styleMenu.exists)
         attachScreenshot(of: app, named: "overlay-photo")
-        app.buttons["Outline Mode"].tap()
+        styleMenu.tap()
+        XCTAssertTrue(app.buttons["Outlines"].waitForExistence(timeout: 2))
+        app.buttons["Outlines"].tap()
         sleep(2)
         attachScreenshot(of: app, named: "overlay-edges")
+
+        styleMenu.tap()
+        XCTAssertTrue(app.buttons["Wipe"].waitForExistence(timeout: 2))
+        app.buttons["Wipe"].tap()
+        XCTAssertTrue(app.otherElements["Wipe Divider"].waitForExistence(timeout: 2))
+        attachScreenshot(of: app, named: "overlay-wipe")
     }
 }
 

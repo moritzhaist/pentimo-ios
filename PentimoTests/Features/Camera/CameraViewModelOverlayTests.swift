@@ -81,3 +81,57 @@ struct CameraViewModelOverlayTests {
         #expect(viewModel.overlayStyle == .photo)
     }
 }
+
+@Suite("CameraViewModel experimental overlay styles")
+struct CameraViewModelOverlayStyleTests {
+    private let library = TestSeriesLibrary()
+
+    private func makeViewModel() async -> CameraViewModel {
+        let viewModel = CameraViewModel(
+            cameraService: CameraServiceStub(authorization: .authorized),
+            library: library.library,
+            locationService: FixedLocationService(),
+            defaults: library.defaults
+        )
+        let image = UIGraphicsImageRenderer(size: CGSize(width: 30, height: 40)).image { context in
+            UIColor.red.setFill()
+            context.fill(CGRect(x: 0, y: 0, width: 30, height: 40))
+        }
+        await viewModel.useReference(image: image, assetIdentifier: nil)
+        return viewModel
+    }
+
+    @Test("Experimental styles show the photo fully, whatever the slider says", arguments: [OverlayStyle.wipe, .blink, .difference])
+    func experimentalStylesIgnoreSlider(style: OverlayStyle) async {
+        let viewModel = await makeViewModel()
+        viewModel.overlayOpacity = 0.3
+
+        await viewModel.setOverlayStyle(style)
+
+        #expect(viewModel.overlayImage === viewModel.reference?.image)
+        #expect(viewModel.effectiveOverlayOpacity == 1)
+        viewModel.toggleOverlayVisibility()
+        #expect(viewModel.effectiveOverlayOpacity == 0)
+    }
+
+    @Test("The wipe starts in the middle")
+    func wipeStartsCentered() async {
+        let viewModel = await makeViewModel()
+        viewModel.wipePosition = 0.9
+
+        await viewModel.setOverlayStyle(.wipe)
+
+        #expect(viewModel.wipePosition == 0.5)
+    }
+
+    @Test("Back from an experimental style, the slider applies again")
+    func backToPhoto() async {
+        let viewModel = await makeViewModel()
+        viewModel.overlayOpacity = 0.3
+        await viewModel.setOverlayStyle(.difference)
+
+        await viewModel.setOverlayStyle(.photo)
+
+        #expect(viewModel.effectiveOverlayOpacity == 0.3)
+    }
+}
