@@ -1,6 +1,9 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "%@×" : {
+      "shouldTranslate" : false
+    },
     "%lld photos" : {
       "localizations" : {
         "de" : {
@@ -311,6 +314,26 @@
         }
       }
     },
+    "From Series…" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aus Serie …"
+          }
+        }
+      }
+    },
+    "Grid" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Raster"
+          }
+        }
+      }
+    },
     "Hide Reference" : {
       "localizations" : {
         "de" : {
@@ -327,6 +350,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Halte dein iPhone für dieses Foto hochkant"
+          }
+        }
+      }
+    },
+    "In “%@”" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In „%@“"
+          }
+        }
+      }
+    },
+    "Last Photo" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Letztes Foto"
           }
         }
       }
@@ -551,6 +594,16 @@
         }
       }
     },
+    "Photo from %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Foto vom %@"
+          }
+        }
+      }
+    },
     "Photo no longer in library" : {
       "localizations" : {
         "de" : {
@@ -571,12 +624,32 @@
         }
       }
     },
+    "Photos you take with Pentimo appear here." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fotos, die du mit Pentimo aufnimmst, erscheinen hier."
+          }
+        }
+      }
+    },
     "Ready" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Los geht’s"
+          }
+        }
+      }
+    },
+    "Reference from Series" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Referenz aus Serie"
           }
         }
       }
@@ -791,6 +864,16 @@
         }
       }
     },
+    "The latest photo of the series lies over the camera image, and new photos are suggested for the series." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das neueste Foto der Serie liegt über dem Kamerabild, und neue Fotos werden für die Serie vorgeschlagen."
+          }
+        }
+      }
+    },
     "The photo could not be loaded." : {
       "localizations" : {
         "de" : {
@@ -897,6 +980,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Unbenannte Serie"
+          }
+        }
+      }
+    },
+    "Use as Reference" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Als Referenz verwenden"
           }
         }
       }
