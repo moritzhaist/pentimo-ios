@@ -1,5 +1,6 @@
 import Foundation
 @testable import Pentimo
+import Photos
 import Testing
 
 @Suite("System photo library service")
@@ -19,5 +20,12 @@ struct SystemPhotoLibraryServiceTests {
         }
 
         #expect(box.value == "asset-1")
+    }
+
+    @Test("Declining the system confirmation counts as cancelled, not as a failure")
+    func userCancelledIsCancelled() {
+        #expect(SystemPhotoLibraryService.map(PHPhotosError(.userCancelled)) == .cancelled)
+        #expect(SystemPhotoLibraryService.map(PHPhotosError(.accessUserDenied)) == .changeFailed)
+        #expect(SystemPhotoLibraryService.map(CocoaError(.fileWriteOutOfSpace)) == .changeFailed)
     }
 }

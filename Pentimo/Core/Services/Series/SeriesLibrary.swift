@@ -14,13 +14,22 @@ enum PhotoDestination {
 /// Something went wrong while changing photos or series; carries the message for the user.
 struct SeriesLibraryError: Error, Equatable {
     let message: String
+    /// The user cancelled on purpose (for example declined deleting photos); no message is shown.
+    let isCancellation: Bool
 
     init(_ error: PhotoLibraryError) {
         message = error.message
+        isCancellation = error == .cancelled
     }
 
     init(_ error: StorageError) {
         message = error.message
+        isCancellation = false
+    }
+
+    /// The message to show, or `nil` if the user cancelled.
+    var alertMessage: String? {
+        isCancellation ? nil : message
     }
 }
 

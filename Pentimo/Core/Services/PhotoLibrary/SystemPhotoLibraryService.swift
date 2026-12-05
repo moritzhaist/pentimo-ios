@@ -131,7 +131,7 @@ final class SystemPhotoLibraryService: PhotoLibraryService {
         do {
             try await library.performChanges(Self.changeBlock(storingResultOf: changes, in: box))
         } catch {
-            throw .changeFailed
+            throw Self.map(error)
         }
         guard let identifier = box.value else { throw .changeFailed }
         return identifier
@@ -142,8 +142,16 @@ final class SystemPhotoLibraryService: PhotoLibraryService {
         do {
             try await library.performChanges(changes)
         } catch {
-            throw .changeFailed
+            throw Self.map(error)
         }
+    }
+
+    /// Tells a declined system confirmation (such as "Delete 3 photos?") apart from a real failure.
+    static func map(_ error: any Error) -> PhotoLibraryError {
+        if let error = error as? PHPhotosError, error.code == .userCancelled {
+            return .cancelled
+        }
+        return .changeFailed
     }
 
     /// Wraps a change block so that its result ends up in `box`.

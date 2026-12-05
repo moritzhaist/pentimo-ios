@@ -305,7 +305,7 @@ final class CameraViewModel {
                 activeSeries = series
             }
         } catch {
-            errorMessage = error.message
+            errorMessage = error.alertMessage
         }
     }
 

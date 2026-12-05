@@ -30,7 +30,7 @@ final class SeriesDetailViewModel {
         do {
             try await library.remove(photo, from: series)
         } catch {
-            errorMessage = error.message
+            errorMessage = error.alertMessage
         }
     }
 
@@ -39,7 +39,7 @@ final class SeriesDetailViewModel {
         do {
             try library.setRecordsLocation(recordsLocation, for: series)
         } catch {
-            errorMessage = error.message
+            errorMessage = error.alertMessage
         }
     }
 
@@ -47,7 +47,7 @@ final class SeriesDetailViewModel {
         do {
             try await library.rename(series, to: name)
         } catch {
-            errorMessage = error.message
+            errorMessage = error.alertMessage
         }
     }
 
@@ -56,7 +56,7 @@ final class SeriesDetailViewModel {
             try await library.delete(series, deletingPhotos: deletingPhotos)
             isDeleted = true
         } catch {
-            errorMessage = error.message
+            errorMessage = error.alertMessage
         }
     }
 }

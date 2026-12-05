@@ -62,6 +62,19 @@ struct SeriesLibraryTests {
         #expect(test.photos.photos.count == (deletingPhotos ? 0 : 1))
     }
 
+    @Test("Declining to delete the photos keeps the series and is not an error to show")
+    func deleteCancelled() async throws {
+        let series = try #require(try await library.save(photo, to: .newSeries(name: "Garden")))
+        test.photos.deleteAssetsError = .cancelled
+
+        await #expect(throws: SeriesLibraryError(.cancelled)) {
+            try await library.delete(series, deletingPhotos: true)
+        }
+        #expect(library.series.count == 1)
+        #expect(SeriesLibraryError(.cancelled).alertMessage == nil)
+        #expect(SeriesLibraryError(.changeFailed).alertMessage != nil)
+    }
+
     @Test("Removing a photo takes it out of series and album, not the library")
     func removePhoto() async throws {
         let series = try #require(try await library.save(photo, to: .newSeries(name: "Garden")))

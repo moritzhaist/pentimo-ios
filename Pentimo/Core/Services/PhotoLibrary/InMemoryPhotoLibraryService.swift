@@ -10,6 +10,8 @@ final class InMemoryPhotoLibraryService: PhotoLibraryService {
     private var nextID = 0
 
     var authorization: PhotoLibraryAuthorization = .authorized
+    /// Makes `deleteAssets` fail, for example with ``PhotoLibraryError/cancelled`` as when the user declines.
+    var deleteAssetsError: PhotoLibraryError?
 
     func requestAuthorization() async -> PhotoLibraryAuthorization {
         authorization
@@ -48,6 +50,7 @@ final class InMemoryPhotoLibraryService: PhotoLibraryService {
     }
 
     func deleteAssets(_ assetIdentifiers: [String]) async throws(PhotoLibraryError) {
+        if let deleteAssetsError { throw deleteAssetsError }
         for identifier in assetIdentifiers {
             photos[identifier] = nil
         }

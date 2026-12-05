@@ -29,6 +29,8 @@ enum PhotoLibraryError: Error, Equatable {
     case notAuthorized
     /// Saving or changing photos or albums failed, for example because the device is full.
     case changeFailed
+    /// The user declined the system confirmation, for example when asked to delete photos.
+    case cancelled
 
     var message: String {
         switch self {
@@ -36,6 +38,9 @@ enum PhotoLibraryError: Error, Equatable {
             String(localized: "Pentimo needs access to your photos to save pictures. You can allow it in Settings.")
         case .changeFailed:
             String(localized: "The photo library could not be updated. Check that there is enough free space.")
+        case .cancelled:
+            // Not shown: the user cancelled on purpose.
+            ""
         }
     }
 }

@@ -48,7 +48,7 @@ final class RecentPhotosViewModel {
             try await library.add(photo, to: destination)
             return true
         } catch {
-            errorMessage = error.message
+            errorMessage = error.alertMessage
             return false
         }
     }

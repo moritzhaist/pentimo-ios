@@ -20,7 +20,7 @@ final class SeriesListViewModel {
         do {
             try await library.rename(series, to: name)
         } catch {
-            errorMessage = error.message
+            errorMessage = error.alertMessage
         }
     }
 
@@ -29,7 +29,7 @@ final class SeriesListViewModel {
         do {
             try await library.delete(series, deletingPhotos: deletingPhotos)
         } catch {
-            errorMessage = error.message
+            errorMessage = error.alertMessage
         }
     }
 }
