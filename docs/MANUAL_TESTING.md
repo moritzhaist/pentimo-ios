@@ -4,6 +4,12 @@ What to try after each feature, in the Simulator (⌘R in Xcode) or on an iPhone
 The Simulator has no camera; Pentimo shows a drawn sample scene there instead.
 Each photo taken changes the scene's "season", so overlays show visible differences.
 
+## App icon
+
+- The home screen shows the tree-on-a-hill icon in petrol.
+- Settings > Home Screen & App Library > Appearance (or long-press the home screen > Edit > Customize): *Dark* shows the dark icon, *Tinted* the tinted one.
+- If the old blank icon still shows, delete the app and install it again.
+
 ## Onboarding
 
 - On first launch three pages appear. *Continue* walks through them, *Skip* goes straight to the camera.

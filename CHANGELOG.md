@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- App icon: a tree on a hill with its shifted outline (light, dark and tinted variants).
 - Camera: live preview, shutter, zoom levels (0.5×, 1×, 2×, telephoto depending on the iPhone),
   flash (off/auto/on) and tap to focus. Photos are saved to the photo library.
 - Camera screen stays in portrait like the system Camera app; icons rotate with the iPhone,
