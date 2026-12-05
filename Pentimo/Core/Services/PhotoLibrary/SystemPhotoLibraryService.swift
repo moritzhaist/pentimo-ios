@@ -111,9 +111,7 @@ final class SystemPhotoLibraryService: PhotoLibraryService {
     private func performChanges(_ changes: @escaping @Sendable () -> String?) async throws(PhotoLibraryError) -> String {
         let box = IdentifierBox()
         do {
-            try await library.performChanges {
-                box.value = changes()
-            }
+            try await library.performChanges(Self.changeBlock(storingResultOf: changes, in: box))
         } catch {
             throw .changeFailed
         }
@@ -128,6 +126,19 @@ final class SystemPhotoLibraryService: PhotoLibraryService {
         } catch {
             throw .changeFailed
         }
+    }
+
+    /// Wraps a change block so that its result ends up in `box`.
+    ///
+    /// PhotoKit runs change blocks on a background queue. The module isolates code to the main
+    /// actor by default, so a closure written inline in a method would be main-actor isolated and
+    /// trap as soon as PhotoKit calls it. Creating the block in a `nonisolated` function keeps it
+    /// free of any actor.
+    nonisolated static func changeBlock(
+        storingResultOf changes: @escaping @Sendable () -> String?,
+        in box: IdentifierBox
+    ) -> @Sendable () -> Void {
+        { box.value = changes() }
     }
 
     private static func map(_ status: PHAuthorizationStatus) -> PhotoLibraryAuthorization {
@@ -148,6 +159,6 @@ final class SystemPhotoLibraryService: PhotoLibraryService {
 
 /// Carries a value out of a PhotoKit change block, which runs on a background queue
 /// and finishes before `performChanges` returns.
-nonisolated private final class IdentifierBox: @unchecked Sendable {
+nonisolated final class IdentifierBox: @unchecked Sendable {
     var value: String?
 }
