@@ -91,3 +91,13 @@ Best tried on the iPhone: the Simulator has no motion sensors and a fixed sample
   The map button opens Apple Maps at the latest place.
 - ••• › *Save Location* switches locations off for this series; new photos then have no place.
 - Weather data is not part of this version: WeatherKit requires a paid Apple Developer account.
+
+## Stability checks (pre-merge review)
+
+- After taking a photo, tap a series in *Add to Series* twice quickly: the photo appears only once
+  in the series and once in the photo library.
+- Swipe left on a series › *Delete* › delete the photos too, then tap *Don't Allow* in the iOS
+  dialog: no error appears and the series stays.
+- Delete a series photo in the Photos app, then open the series and tap that photo: the viewer
+  shows "Photo Not Available" instead of a spinner.
+- Swipe quickly through 20+ photos in a series: the app stays smooth and does not quit.

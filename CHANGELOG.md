@@ -63,3 +63,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Privacy manifest (`PrivacyInfo.xcprivacy`) and petrol accent colour.
 - SwiftLint configuration, README, architecture documentation and decision records.
 - Manual test guide (`docs/MANUAL_TESTING.md`) and a record of the v1 product defaults.
+
+### Fixed
+
+- A photo is saved only once when a series is tapped twice quickly; the same for adding a recent photo to a new series.
+- Declining iOS's "Delete photos?" confirmation no longer shows a misleading "not enough space" error.
+- The photo viewer shows "Photo Not Available" for photos deleted in the Photos app instead of loading forever,
+  and loads photos at a smaller size to keep memory use low while swiping.
+- The camera restarts by itself after iOS resets its media services, instead of staying black.
+- Two simultaneous location permission requests no longer leave one of them waiting forever.
