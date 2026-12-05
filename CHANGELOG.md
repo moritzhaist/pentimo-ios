@@ -38,3 +38,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - English and German string catalogs, including permission texts.
 - Privacy manifest (`PrivacyInfo.xcprivacy`) and petrol accent colour.
 - SwiftLint configuration, README, architecture documentation and decision records.
+- Manual test guide (`docs/MANUAL_TESTING.md`) and a record of the v1 product defaults.

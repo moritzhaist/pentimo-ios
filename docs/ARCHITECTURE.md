@@ -19,9 +19,19 @@ View (SwiftUI)  ──reads/acts──▶  ViewModel (@Observable)  ──uses�
 - **View models** are `@Observable` classes. They hold screen state, format text for
   display and call services. They never import AVFoundation, Photos or CoreLocation.
 - **Services** wrap every kind of system access behind a protocol:
-  camera, photo library, storage, and later location and weather.
+  camera, photo library, location and storage (weather follows with a paid developer account).
   The `System…` types are the real implementations; tests use doubles from
-  `PentimoTests/TestDoubles`.
+  `PentimoTests/TestDoubles` and the in-memory/simulated implementations listed below.
+- **`SeriesLibrary`** (`Core/Services/Series`) sits above the photo library and the store and keeps
+  series, albums and metadata in step: saving a photo, creating, renaming and deleting series.
+  Screens never talk to the photo library and the store separately.
+
+| Protocol | Real implementation | Stand-in |
+| --- | --- | --- |
+| `CameraService` | `SystemCameraService` (+ `CaptureEngine`) | `SimulatedCameraService` (Simulator, UI tests), `CameraServiceStub` (unit tests) |
+| `PhotoLibraryService` | `SystemPhotoLibraryService` (PhotoKit) | `InMemoryPhotoLibraryService` |
+| `LocationService` | `SystemLocationService` (Core Location) | `FixedLocationService` |
+| `SeriesStore` | `SwiftDataSeriesStore` | same, with an in-memory container |
 
 ## Composition root
 
@@ -35,6 +45,30 @@ When a new service is added:
 2. Add the system implementation next to it (`System<Area>Service.swift`).
 3. Add it to `AppDependencies`.
 4. Add a test double in `PentimoTests/TestDoubles`.
+
+## Main flows
+
+**Taking a photo.** `CameraScreen` → `CameraViewModel.capture()` → `CameraService.capturePhoto` →
+the photo is kept as `PendingPhoto` while the location is looked up in parallel →
+`CaptureReviewSheet` → `CameraViewModel.savePendingPhoto(to:)` → `SeriesLibrary.save` →
+photo library (asset + album) and SwiftData (`SeriesPhoto`).
+
+**Reference overlay.** The reference (`ReferencePhoto`) comes from the photo picker, the last
+Pentimo photo or the latest photo of a series. `OverlayPlacement` decides rotation and fit for the
+way the iPhone is held; `ImageProcessing.edgeImage` creates the outline version off the main thread.
+
+**Next photo of a series.** `SeriesDetailScreen` → `CameraViewModel.startNewPhoto(in:)`: the latest
+photo becomes the reference, the stored zoom is restored and the series becomes the active one.
+
+## Camera and orientation
+
+`CaptureEngine` owns the `AVCaptureSession` and does all blocking work on its own serial queue.
+`SystemCameraService` connects it to the preview layer and uses
+`AVCaptureDevice.RotationCoordinator` so photos are saved upright.
+The camera screen is locked to portrait (`OrientationLock`, `AppDelegate`); only the icons rotate,
+driven by `DeviceOrientationObserver`. Series screens allow all orientations except upside down.
+The Simulator has no camera, so `SimulatedCameraService` draws a sample scene whose "season"
+changes with every photo.
 
 ## Data
 
@@ -85,7 +119,8 @@ name live in `Resources/InfoPlist.xcstrings`; the English fallbacks are the
   ("when in use") are in place.
 - `Resources/PrivacyInfo.xcprivacy` declares no tracking and no collected data.
   It lists required-reason APIs; **update it whenever a new one is used**
-  (currently `UserDefaults`, reason `CA92.1`).
+  (currently `UserDefaults`, reason `CA92.1`, for the onboarding flag and the last photo).
+- The location is read only when a photo is taken, never in the background.
 - The app declares no non-exempt encryption (`ITSAppUsesNonExemptEncryption = NO`).
 
 ## Errors
@@ -98,6 +133,10 @@ SwiftData container at launch, because the app cannot work without it.
 
 - **Unit tests** use Swift Testing (`@Test`, `#expect`) and cover view models and
   model logic with test doubles and in-memory SwiftData containers.
-- **UI tests** use XCTest and cover the core flows (for now: app launch).
+- **UI tests** use XCTest and cover the core flows (launch, onboarding, overlay, series).
+  They launch the app with `-uiTesting`, which swaps in the in-memory photo library, the simulated
+  camera, a fixed location and an in-memory database, and skips the onboarding (`-showOnboarding`
+  shows it). UI tests run one after another, because parallel simulator clones are slow and flaky.
+- What to try by hand after each feature is listed in [MANUAL_TESTING.md](MANUAL_TESTING.md).
 - There is no CI yet; Xcode Cloud will follow. Run `swiftlint --strict` and the
   affected tests before every commit.

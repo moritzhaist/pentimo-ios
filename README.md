@@ -9,8 +9,10 @@ before/after pictures.
 The name comes from *pentimento*: an earlier layer of paint that shows through
 the finished painting, just as the reference photo shows through the live image.
 
-> Status: project skeleton only. The app builds and launches into a placeholder
-> screen; camera, overlay and series features follow step by step.
+> Status: v1 in development. Camera, reference overlay with outline mode, series with albums,
+> before/after comparison, locations and onboarding work. Weather and iCloud sync need a paid
+> Apple Developer account and follow later. See [docs/MANUAL_TESTING.md](docs/MANUAL_TESTING.md)
+> for what to try.
 
 ## Requirements
 
@@ -29,6 +31,7 @@ open Pentimo.xcodeproj
 ```
 
 Select the `Pentimo` scheme and an iPhone Simulator, then run (⌘R).
+The Simulator has no camera; Pentimo shows a drawn sample scene there instead.
 
 ### Command line
 
@@ -57,10 +60,14 @@ The bundle identifier prefix is also set there.
 ```
 Pentimo/                 App target
   App/                   Entry point and composition root (dependency setup)
-  Features/              One folder per feature (Camera, later Series, Onboarding …)
+  Features/              One folder per feature (Camera, Series, Onboarding)
   Core/
     Models/              SwiftData models (Series, SeriesPhoto)
-    Services/            System access behind protocols (camera, photo library, storage)
+    Services/            System access behind protocols (camera, photo library, location,
+                         storage) and SeriesLibrary, which keeps series and albums in step
+    ImageProcessing/     Downscaling and edge detection (Core Image)
+    Device/              Orientation tracking
+    DesignSystem/        Shared layout values
   Resources/             Assets, string catalogs, privacy manifest
 PentimoTests/            Unit tests (Swift Testing), test doubles
 PentimoUITests/          UI tests (XCTest)
