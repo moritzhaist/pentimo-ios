@@ -17,8 +17,9 @@ final class CameraViewModel {
     }
 
     private let cameraService: any CameraService
-    private let photoLibraryService: any PhotoLibraryService
-    private let defaults: UserDefaults
+    private let library: SeriesLibrary
+    /// A zoom to apply once the camera has started, for example from a series.
+    private var pendingZoomFactor: Double?
 
     private(set) var status: Status = .starting
     private(set) var zoomLevels: [ZoomLevel] = []
@@ -45,16 +46,18 @@ final class CameraViewModel {
     /// Whether the reference is hidden for a moment to see the plain camera image.
     private(set) var isOverlayHidden = false
 
-    init(
-        cameraService: any CameraService,
-        photoLibraryService: any PhotoLibraryService,
-        defaults: UserDefaults = .standard
-    ) {
+    /// A photo just taken, waiting for the user to decide where it goes.
+    private(set) var pendingPhoto: PendingPhoto?
+    /// The series the user is currently photographing for, if any.
+    private(set) var activeSeries: Series?
+
+    init(cameraService: any CameraService, library: SeriesLibrary) {
         self.cameraService = cameraService
-        self.photoLibraryService = photoLibraryService
-        self.defaults = defaults
-        self.lastPhotoIdentifier = defaults.string(forKey: Self.lastPhotoKey)
+        self.library = library
     }
+
+    /// The series library, for the series screens.
+    var seriesLibrary: SeriesLibrary { library }
 
     /// The service, for connecting the preview view.
     var camera: any CameraService { cameraService }
@@ -77,6 +80,7 @@ final class CameraViewModel {
             currentZoom = cameraService.currentZoom
             hasFlash = cameraService.hasFlash
             status = .running
+            applyPendingZoom()
         } catch {
             status = .unavailable(message: error.message, canOpenSettings: false)
         }
@@ -129,7 +133,7 @@ final class CameraViewModel {
 
     /// Whether a photo taken with Pentimo exists that can serve as reference.
     var canUseLastPhoto: Bool {
-        lastPhotoIdentifier != nil
+        library.lastPhotoIdentifier != nil
     }
 
     /// Uses a photo picked from the photo library as reference.
@@ -148,14 +152,14 @@ final class CameraViewModel {
 
     /// Uses the last photo taken with Pentimo as reference.
     func useLastPhotoAsReference() async {
-        guard let identifier = lastPhotoIdentifier else { return }
+        guard let identifier = library.lastPhotoIdentifier else { return }
         await useReference(assetIdentifier: identifier)
     }
 
     /// Uses a photo from the library, identified by its asset identifier, as reference.
     func useReference(assetIdentifier: String) async {
         let size = CGSize(width: ImageProcessing.referenceMaxPixelSize, height: ImageProcessing.referenceMaxPixelSize)
-        guard let image = await photoLibraryService.image(for: assetIdentifier, targetSize: size) else {
+        guard let image = await library.image(for: assetIdentifier, targetSize: size) else {
             errorMessage = String(localized: "The photo is no longer in your photo library.")
             return
         }
@@ -206,44 +210,89 @@ final class CameraViewModel {
 
     // MARK: - Capture
 
-    /// Takes a photo and saves it to the photo library.
+    /// Takes a photo. It is kept as ``pendingPhoto`` until the user decides where it goes.
     func capture() async {
-        guard status == .running, !isCapturing else { return }
+        guard status == .running, !isCapturing, pendingPhoto == nil else { return }
         isCapturing = true
         defer { isCapturing = false }
         do {
             let photo = try await cameraService.capturePhoto(flash: hasFlash ? flashMode : .off)
-            try await save(photo)
-        } catch let error as CameraError {
-            errorMessage = error.message
-        } catch let error as PhotoLibraryError {
-            errorMessage = error.message
+            let preview = await ImageProcessing.decodeImage(photo.data, maxPixelSize: 1200)
+            pendingPhoto = PendingPhoto(photo: photo, preview: preview, capturedAt: .now)
         } catch {
-            errorMessage = CameraError.captureFailed.message
+            errorMessage = error.message
         }
     }
 
-    private func save(_ photo: CapturedPhoto) async throws(PhotoLibraryError) {
-        if photoLibraryService.authorization == .notDetermined {
-            _ = await photoLibraryService.requestAuthorization()
+    /// Saves the pending photo to the photo library and, if chosen, to a series.
+    func savePendingPhoto(to destination: PhotoDestination) async {
+        guard let pending = pendingPhoto else { return }
+        do {
+            let series = try await library.save(pending.photo, to: destination, capturedAt: pending.capturedAt)
+            pendingPhoto = nil
+            lastPhotoThumbnail = pending.preview?.preparingThumbnail(of: Self.thumbnailPixelSize)
+            if let series {
+                activeSeries = series
+            }
+        } catch {
+            errorMessage = error.message
         }
-        let identifier = try await photoLibraryService.savePhoto(photo.data, location: nil)
-        lastPhotoIdentifier = identifier
-        lastPhotoThumbnail = UIImage(data: photo.data)?.preparingThumbnail(of: Self.thumbnailPixelSize)
+    }
+
+    /// Throws the pending photo away without saving it.
+    func discardPendingPhoto() {
+        pendingPhoto = nil
+    }
+
+    // MARK: - Series
+
+    /// Prepares the camera for the next photo of a series: its latest photo becomes the reference
+    /// and the zoom of the last photo is restored.
+    func startNewPhoto(in series: Series) async {
+        activeSeries = series
+        if let zoom = series.zoomFactor {
+            pendingZoomFactor = zoom
+            applyPendingZoom()
+        }
+        if let latest = series.latestPhoto {
+            await useReference(assetIdentifier: latest.assetIdentifier)
+        }
+    }
+
+    /// Leaves the series mode; new photos are no longer suggested for that series.
+    func endSeries() {
+        activeSeries = nil
+    }
+
+    /// Clears the active series if it was deleted in the meantime.
+    func refreshActiveSeries() {
+        if let activeSeries, !library.series.contains(where: { $0 === activeSeries }) {
+            self.activeSeries = nil
+        }
+    }
+
+    private func applyPendingZoom() {
+        guard let factor = pendingZoomFactor, status == .running,
+              let level = ZoomLevel.closest(to: factor, in: zoomLevels) else { return }
+        pendingZoomFactor = nil
+        selectZoom(level)
     }
 
     private func loadLastPhotoThumbnail() async {
-        guard let identifier = lastPhotoIdentifier else { return }
-        lastPhotoThumbnail = await photoLibraryService.image(for: identifier, targetSize: Self.thumbnailPixelSize)
+        guard lastPhotoThumbnail == nil, let identifier = library.lastPhotoIdentifier else { return }
+        lastPhotoThumbnail = await library.image(for: identifier, targetSize: Self.thumbnailPixelSize)
     }
 
-    /// The asset identifier of the last photo taken with Pentimo, kept across launches.
-    private(set) var lastPhotoIdentifier: String? {
-        didSet { defaults.set(lastPhotoIdentifier, forKey: Self.lastPhotoKey) }
-    }
-
-    private static let lastPhotoKey = "lastCapturedAssetIdentifier"
     private static let thumbnailPixelSize = CGSize(width: 160, height: 160)
+}
+
+/// A photo that was taken but not saved yet.
+struct PendingPhoto: Identifiable {
+    let id = UUID()
+    let photo: CapturedPhoto
+    /// A downscaled image for the review sheet.
+    let preview: UIImage?
+    let capturedAt: Date
 }
 
 /// A focus square to show at a point; the id makes each tap animate anew.

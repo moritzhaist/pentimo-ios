@@ -11,6 +11,7 @@ final class AppDependencies {
     let photoLibraryService: any PhotoLibraryService
     let modelContainer: ModelContainer
     let defaults: UserDefaults
+    let seriesLibrary: SeriesLibrary
 
     init(
         cameraService: any CameraService,
@@ -22,6 +23,11 @@ final class AppDependencies {
         self.photoLibraryService = photoLibraryService
         self.modelContainer = modelContainer
         self.defaults = defaults
+        self.seriesLibrary = SeriesLibrary(
+            store: SwiftDataSeriesStore(context: modelContainer.mainContext),
+            photoLibrary: photoLibraryService,
+            defaults: defaults
+        )
     }
 
     /// Dependencies for the current launch: in-memory doubles for UI tests,

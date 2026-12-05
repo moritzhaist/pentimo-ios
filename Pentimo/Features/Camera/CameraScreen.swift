@@ -9,6 +9,7 @@ struct CameraScreen: View {
     @State private var orientation = DeviceOrientationObserver()
     @State private var isPickingReference = false
     @State private var pickedReference: PhotosPickerItem?
+    @State private var isShowingSeries = false
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.openURL) private var openURL
 
@@ -27,11 +28,13 @@ struct CameraScreen: View {
                 CameraBottomBar(
                     viewModel: viewModel,
                     iconRotation: iconRotation,
-                    pickReference: { isPickingReference = true }
+                    pickReference: { isPickingReference = true },
+                    onThumbnailTap: { isShowingSeries = true }
                 )
             }
         }
-        .preferredColorScheme(.dark)
+        // The camera is always dark, like the system Camera app; sheets follow the system appearance.
+        .environment(\.colorScheme, .dark)
         .statusBarHidden()
         .task { await viewModel.start() }
         .onAppear {
@@ -39,6 +42,16 @@ struct CameraScreen: View {
             orientation.start()
         }
         .onDisappear { orientation.stop() }
+        .sheet(item: Binding(get: { viewModel.pendingPhoto }, set: { if $0 == nil { viewModel.discardPendingPhoto() } })) { pending in
+            CaptureReviewSheet(pending: pending, viewModel: viewModel)
+        }
+        .sheet(isPresented: $isShowingSeries, onDismiss: seriesDidClose) {
+            SeriesListScreen(viewModel: SeriesListViewModel(library: viewModel.seriesLibrary)) { series in
+                isShowingSeries = false
+                Task { await viewModel.startNewPhoto(in: series) }
+            }
+            .onAppear { OrientationLock.set(.allButUpsideDown) }
+        }
         .photosPicker(isPresented: $isPickingReference, selection: $pickedReference, matching: .images, photoLibrary: .shared())
         .onChange(of: pickedReference) { _, item in
             guard let item else { return }
@@ -52,14 +65,12 @@ struct CameraScreen: View {
             default: break
             }
         }
-        .alert(
-            "Something went wrong",
-            isPresented: Binding(get: { viewModel.errorMessage != nil }, set: { if !$0 { viewModel.errorMessage = nil } })
-        ) {
-            Button("OK", role: .cancel) {}
-        } message: {
-            Text(viewModel.errorMessage ?? "")
-        }
+        .errorAlert(message: $viewModel.errorMessage)
+    }
+
+    private func seriesDidClose() {
+        OrientationLock.set(.portrait)
+        viewModel.refreshActiveSeries()
     }
 
     private var iconRotation: Angle {
@@ -172,8 +183,6 @@ private struct FocusIndicatorView: View {
 }
 
 #Preview {
-    CameraScreen(viewModel: CameraViewModel(
-        cameraService: SimulatedCameraService(),
-        photoLibraryService: PreviewPhotoLibraryService()
-    ))
+    let dependencies = AppDependencies.uiTesting()
+    CameraScreen(viewModel: CameraViewModel(cameraService: dependencies.cameraService, library: dependencies.seriesLibrary))
 }

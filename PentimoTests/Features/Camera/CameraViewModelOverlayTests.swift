@@ -6,11 +6,10 @@ import UIKit
 @Suite("CameraViewModel overlay")
 struct CameraViewModelOverlayTests {
     private let camera = CameraServiceStub(authorization: .authorized)
-    private let library = InMemoryPhotoLibraryService()
-    private let defaults = UserDefaults(suiteName: "CameraViewModelOverlayTests-\(UUID().uuidString)")!
+    private let library = TestSeriesLibrary()
 
     private func makeViewModel() -> CameraViewModel {
-        CameraViewModel(cameraService: camera, photoLibraryService: library, defaults: defaults)
+        CameraViewModel(cameraService: camera, library: library.library)
     }
 
     private func sampleImage() -> UIImage {
@@ -61,10 +60,11 @@ struct CameraViewModelOverlayTests {
         let viewModel = makeViewModel()
         await viewModel.start()
         await viewModel.capture()
+        await viewModel.savePendingPhoto(to: .libraryOnly)
 
         await viewModel.useLastPhotoAsReference()
 
-        #expect(viewModel.reference?.assetIdentifier == viewModel.lastPhotoIdentifier)
+        #expect(viewModel.reference?.assetIdentifier == library.library.lastPhotoIdentifier)
         #expect(viewModel.reference != nil)
     }
 

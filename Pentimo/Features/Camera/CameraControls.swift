@@ -20,6 +20,10 @@ struct CameraTopBar: View {
                 .accessibilityValue(flashDescription)
             }
             Spacer()
+            if let series = viewModel.activeSeries {
+                ActiveSeriesChip(name: series.name, end: viewModel.endSeries)
+            }
+            Spacer()
             if viewModel.reference != nil {
                 Button {
                     Task { await viewModel.toggleOverlayStyle() }
@@ -240,5 +244,32 @@ struct OpacitySlider: View {
         .padding(.vertical, 6)
         .glassEffect(.regular, in: .capsule)
         .padding(.horizontal, 40)
+    }
+}
+
+/// Shows which series the next photo is for; the button leaves the series.
+struct ActiveSeriesChip: View {
+    let name: String
+    let end: () -> Void
+
+    var body: some View {
+        Button(action: end) {
+            HStack(spacing: 6) {
+                Image(systemName: "square.stack.3d.up.fill")
+                    .foregroundStyle(Color.accentColor)
+                Text(name)
+                    .lineLimit(1)
+                Image(systemName: "xmark")
+                    .font(.caption2.weight(.bold))
+                    .foregroundStyle(.secondary)
+            }
+            .font(.footnote.weight(.semibold))
+            .padding(.horizontal, 12)
+            .padding(.vertical, 8)
+        }
+        .buttonStyle(.plain)
+        .glassEffect(.regular.interactive(), in: .capsule)
+        .accessibilityLabel(Text("Series \(name)"))
+        .accessibilityHint("Double-tap to stop adding photos to this series.")
     }
 }

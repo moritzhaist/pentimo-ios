@@ -1,0 +1,102 @@
+import Foundation
+@testable import Pentimo
+import Testing
+
+@Suite("SeriesLibrary")
+struct SeriesLibraryTests {
+    private let test = TestSeriesLibrary()
+    private var library: SeriesLibrary { test.library }
+    private let photo = CapturedPhoto(data: Data([1, 2, 3]), zoomFactor: 2)
+
+    @Test("A new series gets an album with its name")
+    func createSeriesCreatesAlbum() async throws {
+        let series = try await library.createSeries(named: "  Garden ")
+
+        #expect(series.name == "Garden")
+        let album = try #require(series.albumIdentifier)
+        #expect(test.photos.albums[album]?.name == "Garden")
+        #expect(library.series.count == 1)
+    }
+
+    @Test("Saving to a series adds the photo to the album and remembers the zoom")
+    func saveToSeries() async throws {
+        let series = try await library.createSeries(named: "Garden")
+
+        try await library.save(photo, to: .series(series))
+
+        #expect(series.photoCount == 1)
+        #expect(series.zoomFactor == 2)
+        let album = try #require(series.albumIdentifier)
+        #expect(test.photos.albums[album]?.assets == [series.latestPhoto?.assetIdentifier].compactMap { $0 })
+        #expect(library.lastPhotoIdentifier == series.latestPhoto?.assetIdentifier)
+    }
+
+    @Test("Save only creates no series")
+    func saveOnly() async throws {
+        let result = try await library.save(photo, to: .libraryOnly)
+
+        #expect(result == nil)
+        #expect(library.series.isEmpty)
+        #expect(test.photos.photos.count == 1)
+    }
+
+    @Test("Renaming renames the album too")
+    func rename() async throws {
+        let series = try await library.createSeries(named: "Old")
+
+        try await library.rename(series, to: "New")
+
+        #expect(series.name == "New")
+        #expect(test.photos.albums[series.albumIdentifier ?? ""]?.name == "New")
+    }
+
+    @Test("Deleting a series keeps its photos unless asked", arguments: [false, true])
+    func deleteSeries(deletingPhotos: Bool) async throws {
+        let series = try await library.save(photo, to: .newSeries(name: "Garden"))
+        let unwrapped = try #require(series)
+
+        try await library.delete(unwrapped, deletingPhotos: deletingPhotos)
+
+        #expect(library.series.isEmpty)
+        #expect(test.photos.albums.isEmpty)
+        #expect(test.photos.photos.count == (deletingPhotos ? 0 : 1))
+    }
+
+    @Test("Removing a photo takes it out of series and album, not the library")
+    func removePhoto() async throws {
+        let series = try #require(try await library.save(photo, to: .newSeries(name: "Garden")))
+        let seriesPhoto = try #require(series.latestPhoto)
+
+        try await library.remove(seriesPhoto, from: series)
+
+        #expect(series.photoCount == 0)
+        #expect(test.photos.albums[series.albumIdentifier ?? ""]?.assets.isEmpty == true)
+        #expect(test.photos.photos.count == 1)
+    }
+
+    @Test("Series are sorted by their latest photo")
+    func sortedByActivity() async throws {
+        let older = try await library.createSeries(named: "Older")
+        let newer = try await library.createSeries(named: "Newer")
+        try await library.save(photo, to: .series(newer), capturedAt: Date(timeIntervalSince1970: 1_000))
+        try await library.save(photo, to: .series(older), capturedAt: Date(timeIntervalSinceNow: 10))
+
+        #expect(library.series.map(\.name) == ["Older", "Newer"])
+    }
+
+    @Test("Suggested names skip existing ones")
+    func suggestedName() async throws {
+        _ = try await library.createSeries(named: String(localized: "Series 2"))
+
+        #expect(library.suggestedName() == String(localized: "Series 3"))
+    }
+
+    @Test("Without photo access nothing is saved")
+    func notAuthorized() async {
+        test.photos.authorization = .denied
+
+        await #expect(throws: SeriesLibraryError(PhotoLibraryError.notAuthorized)) {
+            _ = try await library.save(photo, to: .libraryOnly)
+        }
+    }
+}

@@ -24,3 +24,16 @@ Each photo taken changes the scene's "season", so overlays show visible differen
 - *Choose from Library* picks any photo. Try a landscape photo: while you hold the iPhone upright
   a hint asks you to turn it; held sideways, the photo lines up with the camera image.
 - *Remove Reference* in the same menu removes it.
+
+## Series
+
+- Take a photo. In the sheet, choose *Add to Series*, type a name (for example "Garden") and tap *Create*.
+  The series name appears at the top of the camera.
+- Take another photo: the sheet now offers *Add to “Garden”* directly.
+- Tap the thumbnail bottom left: the series overview opens. Open "Garden" to see the grid.
+- Tap a photo to view it large. Long-press a photo › *Remove from Series*.
+- ••• › *Compare*: drag the divider between before and after; pick other photos below.
+- Tap the camera button at the bottom: back in the camera, the last photo of the series is the
+  reference and the zoom of that photo is set again.
+- In the Photos app, the album "Garden" contains the series photos.
+- Swipe left on a series › *Delete*: choose to keep or delete the photos.

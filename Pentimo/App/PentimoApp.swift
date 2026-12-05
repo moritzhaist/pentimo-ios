@@ -14,8 +14,7 @@ struct PentimoApp: App {
         WindowGroup {
             CameraScreen(viewModel: CameraViewModel(
                 cameraService: dependencies.cameraService,
-                photoLibraryService: dependencies.photoLibraryService,
-                defaults: dependencies.defaults
+                library: dependencies.seriesLibrary
             ))
         }
         .modelContainer(dependencies.modelContainer)

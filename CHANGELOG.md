@@ -18,6 +18,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Outline mode: shows only the edges of the reference (Core Image), for scenes that changed a lot.
 - Landscape references rotate to match when the iPhone is held sideways; a hint appears when the
   orientation or aspect ratio does not match.
+- Review after each photo: *Save Only*, *Add to Series* (existing or new) or discard.
+  Every photo is saved to the photo library; each series gets its own album.
+- Series overview with cover photo, number of photos and date; rename and delete
+  (photos stay in the library unless deleting them is chosen).
+- Series detail: chronological grid, photo viewer, remove a photo from a series,
+  and a before/after comparison with a draggable divider.
+- *New Photo* from a series: its latest photo becomes the reference and the zoom of the
+  last photo is restored; the active series is shown at the top of the camera.
 - Simulated camera with a drawn sample scene for the Simulator and UI tests.
 - Xcode project for the iPhone app (iOS 27, portrait and landscape) with unit and UI test targets.
 - Feature-based folder structure with an MVVM placeholder camera screen.

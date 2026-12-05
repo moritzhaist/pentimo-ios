@@ -5,11 +5,10 @@ import Testing
 @Suite("CameraViewModel")
 struct CameraViewModelTests {
     private let camera = CameraServiceStub(authorization: .authorized)
-    private let library = InMemoryPhotoLibraryService()
-    private let defaults = UserDefaults(suiteName: "CameraViewModelTests-\(UUID().uuidString)")!
+    private let library = TestSeriesLibrary()
 
     private func makeViewModel() -> CameraViewModel {
-        CameraViewModel(cameraService: camera, photoLibraryService: library, defaults: defaults)
+        CameraViewModel(cameraService: camera, library: library.library)
     }
 
     @Test("Starting with permission runs the camera and reads its zoom levels")
@@ -79,6 +78,93 @@ struct CameraViewModelTests {
         viewModel.selectZoom(viewModel.zoomLevels[2])
 
         #expect(camera.currentZoom.displayFactor == 2)
+        #expect(viewModel.currentZoom.displayFactor == 2)
+    }
+}
+
+@Suite("CameraViewModel capture")
+struct CameraViewModelCaptureTests {
+    private let camera = CameraServiceStub(authorization: .authorized)
+    private let library = TestSeriesLibrary()
+
+    private func makeStartedViewModel() async -> CameraViewModel {
+        let viewModel = CameraViewModel(cameraService: camera, library: library.library)
+        await viewModel.start()
+        return viewModel
+    }
+
+    @Test("A photo waits for the user's choice before it is saved")
+    func captureCreatesPendingPhoto() async {
+        let viewModel = await makeStartedViewModel()
+
+        await viewModel.capture()
+
+        #expect(viewModel.pendingPhoto != nil)
+        #expect(library.photos.photos.isEmpty)
+    }
+
+    @Test("Save Only puts the photo into the library without a series")
+    func saveOnly() async {
+        let viewModel = await makeStartedViewModel()
+        await viewModel.capture()
+
+        await viewModel.savePendingPhoto(to: .libraryOnly)
+
+        #expect(viewModel.pendingPhoto == nil)
+        #expect(library.photos.photos.count == 1)
+        #expect(library.library.series.isEmpty)
+        #expect(viewModel.activeSeries == nil)
+    }
+
+    @Test("Adding to a new series makes it the active series")
+    func addToNewSeries() async {
+        let viewModel = await makeStartedViewModel()
+        await viewModel.capture()
+
+        await viewModel.savePendingPhoto(to: .newSeries(name: "Garden"))
+
+        #expect(viewModel.activeSeries?.name == "Garden")
+        #expect(viewModel.activeSeries?.photoCount == 1)
+    }
+
+    @Test("Discarding does not save anything")
+    func discard() async {
+        let viewModel = await makeStartedViewModel()
+        await viewModel.capture()
+
+        viewModel.discardPendingPhoto()
+
+        #expect(viewModel.pendingPhoto == nil)
+        #expect(library.photos.photos.isEmpty)
+    }
+
+    @Test("A failing capture shows an error")
+    func captureFailure() async {
+        camera.captureError = .captureFailed
+        let viewModel = await makeStartedViewModel()
+
+        await viewModel.capture()
+
+        #expect(viewModel.errorMessage == CameraError.captureFailed.message)
+        #expect(viewModel.pendingPhoto == nil)
+    }
+
+    @Test("Starting a new photo of a series restores its zoom and activates it")
+    func startNewPhotoInSeries() async {
+        let viewModel = await makeStartedViewModel()
+        viewModel.selectZoom(viewModel.zoomLevels[2])
+        await viewModel.capture()
+        await viewModel.savePendingPhoto(to: .newSeries(name: "Tree"))
+        guard let series = viewModel.activeSeries else {
+            Issue.record("Expected an active series")
+            return
+        }
+        viewModel.endSeries()
+        viewModel.selectZoom(viewModel.zoomLevels[0])
+
+        await viewModel.startNewPhoto(in: series)
+
+        #expect(viewModel.activeSeries?.name == "Tree")
         #expect(viewModel.currentZoom.displayFactor == 2)
     }
 }
