@@ -11,6 +11,8 @@ final class RecentPhotosViewModel {
     var selection: RecentPhoto.ID?
     /// An error to show as an alert.
     var errorMessage: String?
+    /// Whether a photo is being added to a series; further requests are ignored meanwhile.
+    private(set) var isAdding = false
 
     init(library: SeriesLibrary) {
         self.library = library
@@ -38,7 +40,10 @@ final class RecentPhotosViewModel {
     /// - Returns: Whether it worked.
     @discardableResult
     func addSelectedPhoto(to destination: PhotoDestination) async -> Bool {
-        guard let photo = selectedPhoto else { return false }
+        // A quick second tap must not create the same new series twice.
+        guard let photo = selectedPhoto, !isAdding else { return false }
+        isAdding = true
+        defer { isAdding = false }
         do {
             try await library.add(photo, to: destination)
             return true

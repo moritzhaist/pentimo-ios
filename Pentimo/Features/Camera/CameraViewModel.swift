@@ -34,6 +34,8 @@ final class CameraViewModel {
     private(set) var hasFlash = false
     private(set) var flashMode: FlashMode = .off
     private(set) var isCapturing = false
+    /// Whether the pending photo is being saved; further save requests are ignored meanwhile.
+    private(set) var isSavingPendingPhoto = false
     /// A small image of the last photo taken with Pentimo, shown next to the shutter.
     private(set) var lastPhotoThumbnail: UIImage?
     /// Where the user tapped to focus (relative 0…1), shown as a square for a moment.
@@ -286,7 +288,10 @@ final class CameraViewModel {
 
     /// Saves the pending photo to the photo library and, if chosen, to a series.
     func savePendingPhoto(to destination: PhotoDestination) async {
-        guard let pending = pendingPhoto else { return }
+        // A quick second tap (for example on a series in the picker) must not save the photo twice.
+        guard let pending = pendingPhoto, !isSavingPendingPhoto else { return }
+        isSavingPendingPhoto = true
+        defer { isSavingPendingPhoto = false }
         do {
             let series = try await library.save(
                 pending.photo,
@@ -306,6 +311,7 @@ final class CameraViewModel {
 
     /// Throws the pending photo away without saving it.
     func discardPendingPhoto() {
+        guard !isSavingPendingPhoto else { return }
         pendingPhoto?.location.cancel()
         pendingPhoto = nil
     }

@@ -17,12 +17,15 @@ final class InMemoryPhotoLibraryService: PhotoLibraryService {
 
     func savePhoto(_ data: Data, location: GeoCoordinate?) async throws(PhotoLibraryError) -> String {
         guard authorization.canSave else { throw .notAuthorized }
+        // Like PhotoKit, let other work run meanwhile, so tests see the same interleaving.
+        await Task.yield()
         let identifier = makeID(prefix: "photo")
         photos[identifier] = data
         return identifier
     }
 
     func createAlbum(named name: String) async throws(PhotoLibraryError) -> String {
+        await Task.yield()
         let identifier = makeID(prefix: "album")
         albums[identifier] = (name, [])
         return identifier

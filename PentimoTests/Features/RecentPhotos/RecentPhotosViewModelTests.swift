@@ -30,4 +30,17 @@ struct RecentPhotosViewModelTests {
         #expect(added)
         #expect(viewModel.seriesNames == ["Garden"])
     }
+
+    @Test("A quick second tap creates the new series only once")
+    func doubleTapAddsOnce() async throws {
+        try await test.library.save(photo, to: .libraryOnly)
+        let viewModel = RecentPhotosViewModel(library: test.library)
+
+        async let first = viewModel.addSelectedPhoto(to: .newSeries(name: "Garden"))
+        async let second = viewModel.addSelectedPhoto(to: .newSeries(name: "Garden"))
+        let results = await [first, second]
+
+        #expect(results.filter { $0 }.count == 1)
+        #expect(test.library.series.count == 1)
+    }
 }

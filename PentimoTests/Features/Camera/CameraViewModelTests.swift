@@ -187,6 +187,20 @@ struct CameraViewModelCaptureTests {
         #expect(viewModel.activeSeries?.latestPhoto?.location == nil)
     }
 
+    @Test("A quick second tap saves the photo only once")
+    func doubleTapSavesOnce() async {
+        let viewModel = await makeStartedViewModel()
+        await viewModel.capture()
+
+        async let first: Void = viewModel.savePendingPhoto(to: .newSeries(name: "Garden"))
+        async let second: Void = viewModel.savePendingPhoto(to: .newSeries(name: "Garden"))
+        _ = await (first, second)
+
+        #expect(library.photos.photos.count == 1)
+        #expect(library.library.series.count == 1)
+        #expect(viewModel.pendingPhoto == nil)
+    }
+
     @Test("Discarding does not save anything")
     func discard() async {
         let viewModel = await makeStartedViewModel()
