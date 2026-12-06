@@ -1,0 +1,30 @@
+# macOS
+.DS_Store
+
+# Xcode user state
+xcuserdata/
+*.xcuserstate
+*.xcscmblueprint
+*.xccheckout
+
+# Build output
+build/
+DerivedData/
+*.ipa
+*.dSYM.zip
+*.dSYM
+*.xcresult
+
+# Swift Package Manager
+.swiftpm/
+.build/
+
+# Secrets and local configuration (never commit these)
+.env
+.env.*
+!.env.example
+*.p12
+*.mobileprovision
+*.cer
+*.p8
+Config/Local.xcconfig

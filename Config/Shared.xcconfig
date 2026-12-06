@@ -1,0 +1,13 @@
+// Shared build settings for all Pentimo targets.
+//
+// Change the values here instead of in the Xcode build settings editor,
+// so that signing-related identifiers live in one reviewable place.
+
+// Reverse-DNS prefix for all bundle identifiers.
+// The app becomes "<prefix>.pentimo", tests "<prefix>.pentimo.tests" etc.
+// Note: once the app is registered in App Store Connect, the identifier is final.
+PENTIMO_BUNDLE_ID_PREFIX = com.moritzhaist
+
+// Apple Developer team ID used for automatic signing.
+// Leave empty to build for the Simulator only.
+DEVELOPMENT_TEAM =
